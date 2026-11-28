@@ -3,6 +3,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/roshan-show",
     "episodes": [
       {
+        "title": "Roshan Part 13",
+        "url": "https://ispanechannel.it.com/episode/roshan-part-13",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/roshan/Roshan-E13.mp4"
+        ]
+      },
+      {
         "title": "Roshan Part 12",
         "url": "https://ispanechannel.it.com/episode/roshan-part-12",
         "streams": [
@@ -91,6 +98,13 @@
   "Aqaye Ghazi": {
     "show_url": "https://ispanechannel.it.com/tv-show/aqaye-ghazi",
     "episodes": [
+      {
+        "title": "Aqaye Ghazi Part 24",
+        "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-24",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/aqaye/Qazi-E24.mp4"
+        ]
+      },
       {
         "title": "Aqaye Ghazi Part 23",
         "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-23",
@@ -257,6 +271,13 @@
   "Marde 3 Hezar Chehre": {
     "show_url": "https://ispanechannel.it.com/tv-show/marde-3-hezar-chehre",
     "episodes": [
+      {
+        "title": "Marde Se Hezar Chehre Ghesmate 11",
+        "url": "https://ispanechannel.it.com/episode/marde-se-hezar-chehre-ghesmate-11",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/marde-3-hezar/Chehre-E11.mp4"
+        ]
+      },
       {
         "title": "Marde Se Hezar Chehre Ghesmate 10",
         "url": "https://ispanechannel.it.com/episode/marde-se-hezar-chehre-ghesmate-10",
@@ -8969,6 +8990,13 @@
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s4-part-1",
         "streams": [
           "https://www.youtube.com/embed/OlsjkZQ10ys"
+        ]
+      },
+      {
+        "title": "Zane Rooz S5 Part 11",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-11",
+        "streams": [
+          "https://www.youtube.com/embed/meFmGpxMJoc"
         ]
       },
       {
