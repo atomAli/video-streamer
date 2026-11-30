@@ -414,5 +414,11 @@
     "streams": [
       "https://stream.farsicdn.co/movies2/Napoleon-Zardaloo.mp4"
     ]
+  },
+  "Estakhr": {
+    "movie_url": "https://ispanechannel.it.com/movie/estakhr",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/estekhar.mp4"
+    ]
   }
 }
