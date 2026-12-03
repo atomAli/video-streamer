@@ -3149,6 +3149,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/shah-gol",
     "episodes": [
       {
+        "title": "Shah Gol Part 16",
+        "url": "https://ispanechannel.it.com/episode/shah-gol-part-16",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/shahgol/Shahgol-E16.mp4"
+        ]
+      },
+      {
         "title": "Shah Gol Part 15",
         "url": "https://ispanechannel.it.com/episode/shah-gol-part-15",
         "streams": [
@@ -3801,6 +3808,13 @@
   "Cankel Serial": {
     "show_url": "https://ispanechannel.it.com/tv-show/cankel-serial",
     "episodes": [
+      {
+        "title": "Kankel Ghesmate 16",
+        "url": "https://ispanechannel.it.com/episode/kankel-ghesmate-16",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/kankel/Cancel-E16.mp4"
+        ]
+      },
       {
         "title": "Kankel Ghesmate 15",
         "url": "https://ispanechannel.it.com/episode/kankel-ghesmate-15",
@@ -8993,6 +9007,13 @@
         ]
       },
       {
+        "title": "Zane Rooz S5 Part 15",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-15",
+        "streams": [
+          "https://www.youtube.com/embed/kpV-6luw-cE"
+        ]
+      },
+      {
         "title": "Zane Rooz S5 Part 14",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-14",
         "streams": [
@@ -11068,6 +11089,13 @@
   "Taxi series": {
     "show_url": "https://ispanechannel.it.com/tv-show/taxi-series",
     "episodes": [
+      {
+        "title": "Taxi series Part 9",
+        "url": "https://ispanechannel.it.com/episode/taxi-series-part-9",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/taxi/Taxi-E09.mp4"
+        ]
+      },
       {
         "title": "Taxi series Part 8",
         "url": "https://ispanechannel.it.com/episode/taxi-series-part-7-2",
