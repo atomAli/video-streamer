@@ -10897,6 +10897,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
     "episodes": [
       {
+        "title": "Dore Amir Part 9",
+        "url": "https://ispanechannel.it.com/episode/dore-amir-part-9",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E09.mp4"
+        ]
+      },
+      {
         "title": "Dore Amir Part 8",
         "url": "https://ispanechannel.it.com/episode/dore-amir-part-8",
         "streams": [
@@ -10957,6 +10964,13 @@
   "Maymoone Mast": {
     "show_url": "https://ispanechannel.it.com/tv-show/maymoone-mast",
     "episodes": [
+      {
+        "title": "Maymoone Mast Part 4",
+        "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-4",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/meymoone/Mast-E04.mp4"
+        ]
+      },
       {
         "title": "Maymoone Mast Part 3",
         "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-3",
@@ -11035,6 +11049,13 @@
   "Sorkh va Siyah": {
     "show_url": "https://ispanechannel.it.com/tv-show/sorkh-va-siyah",
     "episodes": [
+      {
+        "title": "Sorkh va Siyah Part 8",
+        "url": "https://ispanechannel.it.com/episode/sorkh-va-siyah-part-8",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/sorkho/Siah-E08.mp4"
+        ]
+      },
       {
         "title": "Sorkh va Siyah Part 7",
         "url": "https://ispanechannel.it.com/episode/sorkh-va-siyah-part-7",
