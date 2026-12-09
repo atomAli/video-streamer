@@ -3170,6 +3170,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/shah-gol",
     "episodes": [
       {
+        "title": "Shah Gol Part 17",
+        "url": "https://ispanechannel.it.com/episode/shah-gol-part-17",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/shahgol/Shahgol-E17.mp4"
+        ]
+      },
+      {
         "title": "Shah Gol Part 16",
         "url": "https://ispanechannel.it.com/episode/shah-gol-part-16",
         "streams": [
@@ -9028,6 +9035,13 @@
         ]
       },
       {
+        "title": "Zane Rooz S5 Part 20",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-20",
+        "streams": [
+          "https://www.youtube.com/embed/VusQ0s1y_-Q"
+        ]
+      },
+      {
         "title": "Zane Rooz S5 Part 19",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-19",
         "streams": [
@@ -11159,6 +11173,13 @@
   "Taxi series": {
     "show_url": "https://ispanechannel.it.com/tv-show/taxi-series",
     "episodes": [
+      {
+        "title": "Taxi series Part 10",
+        "url": "https://ispanechannel.it.com/episode/taxi-series-part-10",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/taxi/Taxi-E10.mp4"
+        ]
+      },
       {
         "title": "Taxi series Part 9",
         "url": "https://ispanechannel.it.com/episode/taxi-series-part-9",
