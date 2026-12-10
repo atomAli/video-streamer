@@ -10960,6 +10960,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
     "episodes": [
       {
+        "title": "Dore Amir Part 10",
+        "url": "https://ispanechannel.it.com/episode/dore-amir-part-10",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E10.mp4"
+        ]
+      },
+      {
         "title": "Dore Amir Part 9",
         "url": "https://ispanechannel.it.com/episode/dore-amir-part-9",
         "streams": [
