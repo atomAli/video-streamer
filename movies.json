@@ -420,5 +420,17 @@
     "streams": [
       "https://stream.farsicdn.co/movies2/estekhar.mp4"
     ]
+  },
+  "Man Mitarsam": {
+    "movie_url": "https://ispanechannel.it.com/movie/man-mitarsam",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Man-Mitarsam.mp4"
+    ]
+  },
+  "Tehran Kenarat": {
+    "movie_url": "https://ispanechannel.it.com/movie/tehran-kenarat",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Tehran-Kenaret.mp4"
+    ]
   }
 }
