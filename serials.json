@@ -559,7 +559,9 @@
       {
         "title": "Eshghe Abadi Part 76",
         "url": "https://ispanechannel.it.com/episode/eshghe-abadi-part-76",
-        "streams": []
+        "streams": [
+          "https://www.youtube.com/embed/U4RUsu4O9NQ"
+        ]
       },
       {
         "title": "Eshghe Abadi Part 75",
@@ -3116,7 +3118,9 @@
       {
         "title": "Asbabe Zahmat Ghesmate 9",
         "url": "https://ispanechannel.it.com/episode/asbabe-zahmat-ghesmate-9",
-        "streams": []
+        "streams": [
+          "https://stream.farsicdn.co/serials2/asbabe/Zahmat-E09.mp4"
+        ]
       },
       {
         "title": "Asbabe Zahmat Ghesmate 8",
@@ -8340,7 +8344,9 @@
       {
         "title": "Zane Rooz Part 1",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-part-1",
-        "streams": []
+        "streams": [
+          "https://www.youtube.com/embed/NNFHNBkiipE"
+        ]
       },
       {
         "title": "Zane Rooz S2 Part 40",
@@ -9040,6 +9046,13 @@
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s4-part-1",
         "streams": [
           "https://www.youtube.com/embed/OlsjkZQ10ys"
+        ]
+      },
+      {
+        "title": "Zane Rooz S5 Part 25",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-25",
+        "streams": [
+          "https://www.youtube.com/embed/svtOmlxbXak"
         ]
       },
       {
@@ -9945,7 +9958,9 @@
       {
         "title": "Carnaval Part 14 Section 2",
         "url": "https://ispanechannel.it.com/episode/carnaval-part-14-section-2",
-        "streams": []
+        "streams": [
+          "https://stream.farsicdn.co/serials/karnival/Karnaval-E14B.mp4"
+        ]
       },
       {
         "title": "Carnaval Part 14",
@@ -11437,7 +11452,9 @@
       {
         "title": "Fun Abutaleb Part 1",
         "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-1",
-        "streams": []
+        "streams": [
+          "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E01.mp4"
+        ]
       }
     ]
   },
@@ -11933,6 +11950,37 @@
         "url": "https://ispanechannel.it.com/episode/badnam-serial-episode-1",
         "streams": [
           "https://stream.farsicdn.co/serials/badnam/Badnam-E01.mp4"
+        ]
+      }
+    ]
+  },
+  "Zarafe Series": {
+    "show_url": "https://ispanechannel.it.com/tv-show/zarafe-series",
+    "episodes": [
+      {
+        "title": "Zarafe Part 1",
+        "url": "https://ispanechannel.it.com/episode/zarafe-part-1",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E01.mp4"
+        ]
+      }
+    ]
+  },
+  "Eshghe Abadi Aroos va Madar Shohar": {
+    "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
+    "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 2",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
+        "streams": [
+          "https://www.youtube.com/embed/dm1T3AWMx74"
+        ]
+      },
+      {
+        "title": "Aroos va Madar Shohar 1",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
+        "streams": [
+          "https://www.youtube.com/embed/blcXLJg5zT8"
         ]
       }
     ]
