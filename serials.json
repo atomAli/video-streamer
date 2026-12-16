@@ -559,9 +559,7 @@
       {
         "title": "Eshghe Abadi Part 76",
         "url": "https://ispanechannel.it.com/episode/eshghe-abadi-part-76",
-        "streams": [
-          "https://www.youtube.com/embed/U4RUsu4O9NQ"
-        ]
+        "streams": []
       },
       {
         "title": "Eshghe Abadi Part 75",
@@ -3118,9 +3116,7 @@
       {
         "title": "Asbabe Zahmat Ghesmate 9",
         "url": "https://ispanechannel.it.com/episode/asbabe-zahmat-ghesmate-9",
-        "streams": [
-          "https://stream.farsicdn.co/serials2/asbabe/Zahmat-E09.mp4"
-        ]
+        "streams": []
       },
       {
         "title": "Asbabe Zahmat Ghesmate 8",
@@ -8344,9 +8340,7 @@
       {
         "title": "Zane Rooz Part 1",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-part-1",
-        "streams": [
-          "https://www.youtube.com/embed/NNFHNBkiipE"
-        ]
+        "streams": []
       },
       {
         "title": "Zane Rooz S2 Part 40",
@@ -9046,6 +9040,13 @@
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s4-part-1",
         "streams": [
           "https://www.youtube.com/embed/OlsjkZQ10ys"
+        ]
+      },
+      {
+        "title": "Zane Rooz S5 Part 24",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-24",
+        "streams": [
+          "https://www.youtube.com/embed/dnJJ3bZ02N8"
         ]
       },
       {
@@ -9944,9 +9945,7 @@
       {
         "title": "Carnaval Part 14 Section 2",
         "url": "https://ispanechannel.it.com/episode/carnaval-part-14-section-2",
-        "streams": [
-          "https://stream.farsicdn.co/serials/karnival/Karnaval-E14B.mp4"
-        ]
+        "streams": []
       },
       {
         "title": "Carnaval Part 14",
@@ -11359,6 +11358,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/fun-abutaleb",
     "episodes": [
       {
+        "title": "Fun Abutaleb Part 12",
+        "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-12",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E12.mp4"
+        ]
+      },
+      {
         "title": "Fun Abutaleb Part 11",
         "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-11",
         "streams": [
@@ -11431,9 +11437,7 @@
       {
         "title": "Fun Abutaleb Part 1",
         "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-1",
-        "streams": [
-          "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E01.mp4"
-        ]
+        "streams": []
       }
     ]
   },
