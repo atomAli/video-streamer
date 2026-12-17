@@ -11009,6 +11009,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
     "episodes": [
       {
+        "title": "Dore Amir Part 11",
+        "url": "https://ispanechannel.it.com/episode/dore-amir-part-11",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E11.mp4"
+        ]
+      },
+      {
         "title": "Dore Amir Part 10",
         "url": "https://ispanechannel.it.com/episode/dore-amir-part-10",
         "streams": [
@@ -11236,6 +11243,13 @@
   "Taxi series": {
     "show_url": "https://ispanechannel.it.com/tv-show/taxi-series",
     "episodes": [
+      {
+        "title": "Taxi series Part 11",
+        "url": "https://ispanechannel.it.com/episode/taxi-series-part-11",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/taxi/Taxi-E11.mp4"
+        ]
+      },
       {
         "title": "Taxi series Part 10",
         "url": "https://ispanechannel.it.com/episode/taxi-series-part-10",
@@ -11969,6 +11983,13 @@
   "Eshghe Abadi Aroos va Madar Shohar": {
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 3",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
+        "streams": [
+          "https://www.youtube.com/embed/rVgIgy587iw"
+        ]
+      },
       {
         "title": "Aroos va Madar Shohar 2",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
