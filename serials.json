@@ -11091,6 +11091,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/maymoone-mast",
     "episodes": [
       {
+        "title": "Maymoone Mast Part 6",
+        "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-6",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/meymoone/Mast-E06.mp4"
+        ]
+      },
+      {
         "title": "Maymoone Mast Part 5",
         "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-5",
         "streams": [
@@ -11710,6 +11717,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/sorkh-va-siya",
     "episodes": [
       {
+        "title": "Sorkh va Siyah Part 10",
+        "url": "https://ispanechannel.it.com/episode/sorkh-va-siyah-part-10",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/sorkho/Siah-E10.mp4"
+        ]
+      },
+      {
         "title": "Sorkh va Siyah Part 9",
         "url": "https://ispanechannel.it.com/episode/sorkh-va-siyah-part-9",
         "streams": [
@@ -11983,6 +11997,13 @@
   "Eshghe Abadi Aroos va Madar Shohar": {
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 4",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-4",
+        "streams": [
+          "https://www.youtube.com/embed/iemHkkltyEY"
+        ]
+      },
       {
         "title": "Aroos va Madar Shohar 3",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
