@@ -432,5 +432,11 @@
     "streams": [
       "https://stream.farsicdn.co/movies2/Tehran-Kenaret.mp4"
     ]
+  },
+  "Spinoff 1": {
+    "movie_url": "https://ispanechannel.it.com/movie/spinoff-1",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/SpinOff-1.mp4"
+    ]
   }
 }
