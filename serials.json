@@ -9056,6 +9056,13 @@
         ]
       },
       {
+        "title": "Zane Rooz S5 Part 28",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-28",
+        "streams": [
+          "https://www.youtube.com/embed/gYWVH2XJbr8"
+        ]
+      },
+      {
         "title": "Zane Rooz S5 Part 27",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-27",
         "streams": [
@@ -12051,6 +12058,18 @@
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
         "streams": [
           "https://www.youtube.com/embed/blcXLJg5zT8"
+        ]
+      }
+    ]
+  },
+  "Mokaab Show": {
+    "show_url": "https://ispanechannel.it.com/tv-show/mokaab-show",
+    "episodes": [
+      {
+        "title": "Mokaab Part 1",
+        "url": "https://ispanechannel.it.com/episode/mokaab-part-1",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/mokaab/Mokaab-E01.mp4"
         ]
       }
     ]
