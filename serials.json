@@ -9056,6 +9056,13 @@
         ]
       },
       {
+        "title": "Zane Rooz S5 Part 30",
+        "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-30",
+        "streams": [
+          "https://www.youtube.com/embed/zVHrl7b9mHc"
+        ]
+      },
+      {
         "title": "Zane Rooz S5 Part 29",
         "url": "https://ispanechannel.it.com/episode/zane-rooz-s5-part-29",
         "streams": [
@@ -12047,6 +12054,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
       {
+        "title": "Aroos va Madar Shohar 7",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-7",
+        "streams": [
+          "https://www.youtube.com/embed/F3kL5yn6vHs"
+        ]
+      },
+      {
         "title": "Aroos va Madar Shohar 6",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-6",
         "streams": [
@@ -12098,6 +12112,18 @@
         "url": "https://ispanechannel.it.com/episode/mokaab-part-1",
         "streams": [
           "https://stream.farsicdn.co/serials2/mokaab/Mokaab-E01.mp4"
+        ]
+      }
+    ]
+  },
+  "Gangester": {
+    "show_url": "https://ispanechannel.it.com/tv-show/gangester",
+    "episodes": [
+      {
+        "title": "Gangester Part 1",
+        "url": "https://ispanechannel.it.com/episode/gangester-part-1",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/gangester/Gangester-E01.mp4"
         ]
       }
     ]
