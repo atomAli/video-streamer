@@ -3,6 +3,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/roshan-show",
     "episodes": [
       {
+        "title": "Roshan Part 17",
+        "url": "https://ispanechannel.it.com/episode/roshan-part-17",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/roshan/Roshan-E17.mp4"
+        ]
+      },
+      {
         "title": "Roshan Part 16",
         "url": "https://ispanechannel.it.com/episode/roshan-part-16",
         "streams": [
@@ -119,6 +126,13 @@
   "Aqaye Ghazi": {
     "show_url": "https://ispanechannel.it.com/tv-show/aqaye-ghazi",
     "episodes": [
+      {
+        "title": "Aqaye Ghazi Part 26",
+        "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-26",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/aqaye/Qazi-E26.mp4"
+        ]
+      },
       {
         "title": "Aqaye Ghazi Part 25",
         "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-25",
@@ -12088,6 +12102,13 @@
   "Eshghe Abadi Aroos va Madar Shohar": {
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 10",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",
+        "streams": [
+          "https://www.youtube.com/embed/8mgAknz_fIM"
+        ]
+      },
       {
         "title": "Aroos va Madar Shohar 9",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-9",
