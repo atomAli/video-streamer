@@ -8,12 +8,16 @@
  *   DISPATCH_EPISODE  episode title
  *
  * Steps:
- *   1. download the stream
- *   2. transcode it to the same specs as the test stream (720p H.264 High@4.1,
+ *   1. skip if the episode is already in the library
+ *   2. download the stream
+ *   3. transcode it to the same specs as the test stream (720p H.264 High@4.1,
  *      AAC LC 48k stereo, faststart MP4, ~1.2 Mbps)
- *   3. upload it to /public_html/tv/media/<id>.mp4 on the download host (FTPS)
- *   4. add the streamable URL to /public_html/tv/my-media.json
+ *   4. upload it to /public_html/tv/media/<id>.mp4 on the download host (FTPS)
+ *   5. add the streamable URL to /public_html/tv/my-media.json
  *      ("فیلم و سریال های من" page reads it)
+ *
+ * FTP connections are opened only when needed: the host drops idle control
+ * connections, so we never keep one open during download/transcode.
  */
 
 const { Client } = require('basic-ftp');
@@ -40,8 +44,9 @@ function md5(text) {
     return crypto.createHash('md5').update(text).digest('hex');
 }
 
-function ftpClient() {
-    const client = new Client(120000);
+function connectFtp() {
+    const client = new Client(180000);
+    client.ftp.verbose = true;
     /* The host needs explicit TLS: plain FTP data connections stall after the
        first packet from GitHub Actions runners. */
     return client.access({
@@ -136,6 +141,33 @@ async function readLibrary(client) {
     }
 }
 
+async function uploadAndRegister(job, out, outSize) {
+    const client = await connectFtp();
+    console.log('Connected to FTP (FTPS)');
+    try {
+        console.log(`Uploading ${(outSize / 1048576).toFixed(1)} MB to ${MEDIA_DIR}/${job.id}.mp4 ...`);
+        await client.ensureDir(MEDIA_DIR);
+        await client.uploadFrom(fs.createReadStream(out), `${MEDIA_DIR}/${job.id}.mp4`);
+        console.log(`Uploaded ${MEDIA_DIR}/${job.id}.mp4`);
+
+        const library = (await readLibrary(client)).filter((it) => it && it.id !== job.id);
+        library.unshift({
+            id: job.id,
+            source: job.url,
+            url: `${MEDIA_BASE}/${job.id}.mp4`,
+            show: job.show,
+            episode: job.episode,
+            size_bytes: outSize,
+            added_at: new Date().toISOString()
+        });
+        await ftpWriteText(client, LIBRARY_PATH, JSON.stringify(library, null, 2) + '\n');
+        console.log(`Updated ${LIBRARY_PATH}: ${library.length} items`);
+        console.log(`Added to library: ${MEDIA_BASE}/${job.id}.mp4`);
+    } finally {
+        client.close();
+    }
+}
+
 async function main() {
     const url = (process.env.DISPATCH_URL || '').trim();
     if (!url) {
@@ -154,8 +186,8 @@ async function main() {
         episode
     };
 
-    const client = await ftpClient();
-    console.log('Connected to FTP (FTPS)');
+    /* Already downloaded? */
+    let client = await connectFtp();
     try {
         const library = await readLibrary(client);
         const existing = library.find((it) => it && it.id === id);
@@ -163,35 +195,31 @@ async function main() {
             console.log(`Already in library: ${existing.url}`);
             return;
         }
-
-        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
-        let outSize;
-        try {
-            const result = downloadAndTranscode(job, tmpDir);
-            outSize = result.outSize;
-
-            await client.ensureDir(MEDIA_DIR);
-            const remote = `${MEDIA_DIR}/${id}.mp4`;
-            await client.uploadFrom(fs.createReadStream(result.out), remote);
-            console.log(`Uploaded ${remote}`);
-
-            library.unshift({
-                id,
-                source: url,
-                url: `${MEDIA_BASE}/${id}.mp4`,
-                show: job.show,
-                episode,
-                size_bytes: outSize,
-                added_at: new Date().toISOString()
-            });
-            await ftpWriteText(client, LIBRARY_PATH, JSON.stringify(library, null, 2) + '\n');
-            console.log(`Updated ${LIBRARY_PATH}: ${library.length} items`);
-            console.log(`Added to library: ${MEDIA_BASE}/${id}.mp4`);
-        } finally {
-            fs.rmSync(tmpDir, { recursive: true, force: true });
-        }
     } finally {
         client.close();
+    }
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
+    try {
+        const { out, outSize } = downloadAndTranscode(job, tmpDir);
+
+        /* Fresh FTP connection right before uploading; retry once on failure. */
+        let lastErr;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                await uploadAndRegister(job, out, outSize);
+                return;
+            } catch (e) {
+                lastErr = e;
+                console.error(`Upload attempt ${attempt} failed: ${e.message}`);
+                if (attempt < 2) {
+                    await new Promise((r) => setTimeout(r, 5000));
+                }
+            }
+        }
+        throw lastErr;
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 }
 
