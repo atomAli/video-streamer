@@ -14,6 +14,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Build TV app
+        run: node scripts/build-tv.js
       - name: Debug FTP
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
