@@ -65,7 +65,7 @@
 
     function stageLabel(stage) {
         if (stage === 'downloading') { return 'در حال دانلود منبع'; }
-        if (stage === 'transcoding') { return 'در حال تبدیل به ۷۲۰p'; }
+        if (stage === 'transcoding') { return 'در حال تبدیل به ۴۸۰p'; }
         if (stage === 'uploading') { return 'در حال آپلود روی هاست'; }
         if (stage === 'failed') { return 'خطا'; }
         return 'در حال شروع';

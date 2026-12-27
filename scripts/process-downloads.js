@@ -10,8 +10,8 @@
  * Steps:
  *   1. skip if the episode is already in the library
  *   2. download the stream                      (status: downloading)
- *   3. transcode to the test stream specs       (status: transcoding)
- *      720p H.264 High@4.1 + AAC LC 48k stereo, ~1.2 Mbps, faststart MP4
+ *   3. transcode to a TV-friendly 480p MP4    (status: transcoding)
+ *      480p H.264 High@3.1 + AAC LC 48k stereo, ~0.7 Mbps, faststart MP4
  *   4. upload it to /public_html/tv/media/<id>.mp4 over FTPS  (status: uploading)
  *   5. add the streamable URL to /public_html/tv/my-media.json
  *      ("فیلم و سریال های من" page reads it)
@@ -275,20 +275,20 @@ function probeDuration(file) {
 
 async function transcodeSource(src, out, reporter) {
     const duration = probeDuration(src);
-    console.log(`Transcoding to 720p (source duration ${duration.toFixed(1)}s)...`);
+    console.log(`Transcoding to 480p (source duration ${duration.toFixed(1)}s)...`);
     reporter.set({ stage: 'transcoding', progress: 0, eta_seconds: null });
 
-    /* Same specs as the test stream (templates/test.js) */
+    /* 480p keeps the file small so uploads finish faster on the slow host link */
     const args = [
         '-y', '-hide_banner', '-loglevel', 'error', '-nostdin', '-nostats',
         '-progress', 'pipe:1',
         '-i', src,
         '-map', '0:v:0', '-map', '0:a:0?',
         '-c:v', 'libx264', '-preset', 'veryfast',
-        '-profile:v', 'high', '-level', '4.1',
-        '-pix_fmt', 'yuv420p', '-vf', 'scale=-2:720',
-        '-b:v', '1200k', '-maxrate', '1500k', '-bufsize', '2400k',
-        '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+        '-profile:v', 'high', '-level', '3.1',
+        '-pix_fmt', 'yuv420p', '-vf', 'scale=-2:480',
+        '-b:v', '700k', '-maxrate', '900k', '-bufsize', '1600k',
+        '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2',
         '-movflags', '+faststart',
         out
     ];
