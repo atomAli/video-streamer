@@ -1,10 +1,12 @@
 /*
  * Upload the built TV app files (dist/tv/) to the FTP host.
  *
- * The host keeps two copies of the TV app:
- *   - /tv/...
- *   - /public_html/tv/...   (public_html → ./domains/<user>.parspack.net/public_html)
- * This script uploads every file from dist/tv/ to BOTH trees so they stay in sync.
+ * The live TV app is /public_html/tv/ on the ParsPack download host
+ * (public_html → ./domains/<user>.parspack.net/public_html, served as
+ * https://dl.shik.app/tv/).
+ *
+ * The FTP host needs explicit TLS (FTPS): plain FTP data connections stall
+ * after the first packet from GitHub Actions runners.
  *
  * Run after scripts/build-tv.js. Uses FTP_* environment variables (GitHub secrets).
  */
@@ -14,16 +16,17 @@ const fs = require('fs');
 const path = require('path');
 
 const DIST = path.join(__dirname, '..', 'dist', 'tv');
-const TARGETS = ['/tv', '/public_html/tv'];
+const TARGETS = ['/public_html/tv'];
 
 function getFtpClient() {
-    const client = new Client();
+    const client = new Client(60000);
     return client.access({
         host: process.env.FTP_HOST,
         user: process.env.FTP_USER,
         password: process.env.FTP_PASSWORD,
         port: parseInt(process.env.FTP_PORT || '21', 10),
-        secure: false
+        secure: true,
+        secureOptions: { rejectUnauthorized: false }
     }).then(() => client);
 }
 

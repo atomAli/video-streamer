@@ -1,14 +1,14 @@
 /*
  * New series section - lists the latest series from ispanechannel.it.com/serial/
- * and opens each show's episodes. Each episode can be played or queued for
- * download ("دانلود") into the TV library; downloaded episodes play from the
- * library copy. Remote-friendly (enter/back/arrows + mouse) via VideoPlayer.
+ * and opens each show's episodes. Each episode can be played or its download
+ * requested ("دانلود") by dispatching the GitHub Actions download workflow;
+ * downloaded episodes play from the library copy. Remote-friendly
+ * (enter/back/arrows + mouse) via VideoPlayer.
  */
 (function () {
     'use strict';
 
     var COLS = 4;
-    var DOWNLOAD_ENDPOINT = '../api/download.php';
 
     var shows = [];
     var library = [];
@@ -102,6 +102,34 @@
         if (st === 'done') { return 'دانلود شد'; }
         if (st === 'error') { return 'تلاش دوباره'; }
         return 'دانلود';
+    }
+
+    function loadLibrary() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '../my-media.json?_=' + (new Date().getTime()), true);
+        xhr.onload = function () {
+            if (xhr.status < 200 || xhr.status >= 300) { return; }
+            var data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+            if (!Array.isArray(data)) { return; }
+            library = data;
+            syncDownloadedStates();
+        };
+        xhr.onerror = function () { /* no library yet */ };
+        xhr.send();
+    }
+
+    function syncDownloadedStates() {
+        if (state !== 'episodes' || !currentShow) { return; }
+        var eps = currentShow.episodes || [];
+        for (var i = 0; i < eps.length; i++) {
+            if (!dlButtons[i]) { continue; }
+            var stream = pickStream(eps[i]);
+            if (isDirectMp4(stream) && findLibraryItem(stream)) {
+                dlStates[i] = 'done';
+                updateDlButton(i);
+            }
+        }
     }
 
     function renderShows() {
@@ -299,16 +327,6 @@
         VideoPlayer.play();
     }
 
-    function addLocalLibraryItem(ep, stream, url, showTitle) {
-        if (!url || findLibraryItem(stream)) { return; }
-        library.push({
-            source: stream,
-            url: url,
-            show: showTitle || '',
-            episode: ep.title || ''
-        });
-    }
-
     function requestDownload(idx) {
         var eps = (currentShow && currentShow.episodes) ? currentShow.episodes : [];
         var ep = eps[idx];
@@ -318,26 +336,35 @@
         var st = dlStates[idx];
         if (st === 'queued' || st === 'done') { return; }
 
+        var cfg = window.__CVP_TV_CONFIG__ || {};
+        if (!cfg.token || !cfg.repo || !cfg.workflow) {
+            dlStates[idx] = 'error';
+            updateDlButton(idx);
+            return;
+        }
+
         dlStates[idx] = 'queued';
         updateDlButton(idx);
 
-        var xhr = new XMLHttpRequest();
-        xhr.open('POST', DOWNLOAD_ENDPOINT, true);
-        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-        if ('timeout' in xhr) { xhr.timeout = 15000; }
-        xhr.onload = function () {
-            var res = null;
-            try { res = JSON.parse(xhr.responseText); } catch (err) { res = null; }
-            if (xhr.status >= 200 && xhr.status < 300 && res && res.ok) {
-                if (res.status === 'done') {
-                    dlStates[idx] = 'done';
-                    addLocalLibraryItem(ep, stream, res.url, currentShow ? currentShow.title : '');
-                } else {
-                    dlStates[idx] = 'queued';
-                }
-            } else {
-                dlStates[idx] = 'error';
+        var apiUrl = 'https://api.github.com/repos/' + cfg.repo +
+            '/actions/workflows/' + cfg.workflow + '/dispatches';
+        var body = JSON.stringify({
+            ref: cfg.ref || 'main',
+            inputs: {
+                url: stream,
+                show: currentShow ? currentShow.title : '',
+                episode: ep.title || ''
             }
+        });
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', apiUrl, true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.token);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        if ('timeout' in xhr) { xhr.timeout = 20000; }
+        xhr.onload = function () {
+            dlStates[idx] = (xhr.status >= 200 && xhr.status < 300) ? 'queued' : 'error';
             updateDlButton(idx);
         };
         xhr.onerror = function () {
@@ -350,11 +377,7 @@
                 updateDlButton(idx);
             };
         }
-        xhr.send(
-            'url=' + encodeURIComponent(stream) +
-            '&show=' + encodeURIComponent(currentShow ? currentShow.title : '') +
-            '&episode=' + encodeURIComponent(ep.title || '')
-        );
+        xhr.send(body);
     }
 
     function exitPlayer() {
@@ -488,13 +511,13 @@
         window.addEventListener('keydown', onKeyDown, false);
 
         shows = Array.isArray(window.__CVP_NEW_SERIES_INLINE__) ? window.__CVP_NEW_SERIES_INLINE__ : [];
-        library = Array.isArray(window.__CVP_MY_MEDIA_INLINE__) ? window.__CVP_MY_MEDIA_INLINE__ : [];
         if (!shows.length) {
             showError('لیستی برای نمایش نیست');
             return;
         }
         renderShows();
         showView('shows');
+        loadLibrary();
     }
 
     if (typeof document.addEventListener === 'function') {

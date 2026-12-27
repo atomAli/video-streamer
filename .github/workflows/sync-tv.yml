@@ -6,7 +6,6 @@ on:
       - 'movies.json'
       - 'serials.json'
       - 'new-series.json'
-      - 'my-media.json'
       - 'scripts/build-tv.js'
       - 'scripts/sync-host-tv.js'
       - 'templates/**'
@@ -34,9 +33,11 @@ jobs:
       - run: npm ci
 
       - name: Build TV app files from movies.json/serials.json
+        env:
+          TV_DISPATCH_TOKEN: ${{ secrets.TV_DISPATCH_TOKEN }}
         run: node scripts/build-tv.js
 
-      - name: Upload to host via FTP (both /tv and /public_html/tv)
+      - name: Upload to host via FTP (/public_html/tv)
         run: node scripts/sync-host-tv.js
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}

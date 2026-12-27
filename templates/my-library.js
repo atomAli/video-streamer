@@ -1,6 +1,7 @@
 /*
  * My library - plays the downloaded movies/episodes from the download host.
- * Built from my-media.json; remote-friendly via VideoPlayer.
+ * Reads /tv/my-media.json (written by scripts/process-downloads.js).
+ * Remote-friendly via VideoPlayer.
  */
 (function () {
     'use strict';
@@ -36,11 +37,6 @@
         } else {
             el.classList.remove('hidden');
         }
-    }
-
-    function showError(msg) {
-        if (errorMsgEl) { errorMsgEl.textContent = msg; }
-        showView('error');
     }
 
     function ensureVisible(container, el) {
@@ -196,6 +192,29 @@
         }
     }
 
+    function loadLibrary() {
+        showView('loading');
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '../my-media.json?_=' + (new Date().getTime()), true);
+        xhr.onload = function () {
+            var data = null;
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+            }
+            items = Array.isArray(data) ? data : [];
+            index = 0;
+            renderLibrary();
+            applyFocus();
+            showView('library');
+        };
+        xhr.onerror = function () {
+            items = [];
+            renderLibrary();
+            showView('library');
+        };
+        xhr.send();
+    }
+
     function init() {
         loadingEl = $('loading');
         errorEl = $('error');
@@ -216,10 +235,7 @@
         wireButtons();
         window.addEventListener('keydown', onKeyDown, false);
 
-        items = Array.isArray(window.__CVP_MY_MEDIA_INLINE__) ? window.__CVP_MY_MEDIA_INLINE__ : [];
-        renderLibrary();
-        applyFocus();
-        showView('library');
+        loadLibrary();
     }
 
     if (typeof document.addEventListener === 'function') {

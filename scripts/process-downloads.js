@@ -1,18 +1,19 @@
 /*
- * Process TV download requests.
+ * Download, transcode and publish a TV episode requested from the TV app.
  *
- * The "دانلود" button in the TV app (templates/api/download.php) appends a job
- * to <docroot>/api/queue.json on the host. This worker runs from GitHub Actions:
+ * The "دانلود" button on the "سریال های جدید" page calls the GitHub API
+ * (workflow_dispatch) for this workflow with inputs:
+ *   DISPATCH_URL      direct .mp4 stream url (required)
+ *   DISPATCH_SHOW     show title
+ *   DISPATCH_EPISODE  episode title
  *
- *   1. reads the queue file(s) from the FTP host
- *   2. downloads each queued stream, transcodes it to the same specs as the
- *      test stream (720p H.264 High/AAC, faststart MP4, ~1.2 Mbps)
- *   3. uploads it to <docroot>/media/<id>.mp4 on the download host
- *   4. adds the new streamable URL to my-media.json (→ "فیلم و سریال های من")
- *   5. removes the job from the queue
- *
- * Optional DISPATCH_URL / DISPATCH_SHOW / DISPATCH_EPISODE env vars add a job
- * from workflow_dispatch.
+ * Steps:
+ *   1. download the stream
+ *   2. transcode it to the same specs as the test stream (720p H.264 High@4.1,
+ *      AAC LC 48k stereo, faststart MP4, ~1.2 Mbps)
+ *   3. upload it to /public_html/tv/media/<id>.mp4 on the download host (FTPS)
+ *   4. add the streamable URL to /public_html/tv/my-media.json
+ *      ("فیلم و سریال های من" page reads it)
  */
 
 const { Client } = require('basic-ftp');
@@ -23,20 +24,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
-const MY_MEDIA_PATH = path.join(ROOT, 'my-media.json');
+/* Live docroot of dl.shik.app/tv/ on the ParsPack download host */
+const BASE = '/public_html/tv';
+const MEDIA_DIR = `${BASE}/media`;
+const LIBRARY_PATH = `${BASE}/my-media.json`;
 
-/* The host keeps two copies of the TV app; upload to both, like sync-host-tv.js */
-const TARGETS = ['/tv', '/public_html/tv'];
-const QUEUE_REL = 'api/queue.json';
-const MEDIA_REL = 'media';
-
-/* Public URL of the media files (keep in sync with MEDIA_BASE in download.php) */
+/* Public URL of the media files (keep in sync with MEDIA_BASE in templates/new-series.js) */
 const MEDIA_BASE = (process.env.MEDIA_BASE_URL || 'https://dl.shik.app/tv/media').replace(/\/+$/, '');
 
 const ALLOWED_HOSTS = ['stream.farsicdn.co', 'ispanechannel.it.com'];
-const MAX_JOBS = parseInt(process.env.MAX_JOBS_PER_RUN || '2', 10);
-const MAX_ATTEMPTS = 3;
 const DOWNLOAD_TIMEOUT_MS = 45 * 60 * 1000;
 const TRANSCODE_TIMEOUT_MS = 120 * 60 * 1000;
 
@@ -45,14 +41,16 @@ function md5(text) {
 }
 
 function ftpClient() {
-    const client = new Client();
-    client.ftp.timeout = 120000;
+    const client = new Client(120000);
+    /* The host needs explicit TLS: plain FTP data connections stall after the
+       first packet from GitHub Actions runners. */
     return client.access({
         host: process.env.FTP_HOST,
         user: process.env.FTP_USER,
         password: process.env.FTP_PASSWORD,
         port: parseInt(process.env.FTP_PORT || '21', 10),
-        secure: false
+        secure: true,
+        secureOptions: { rejectUnauthorized: false }
     }).then(() => client);
 }
 
@@ -81,81 +79,6 @@ function isAllowedUrl(url) {
         /\.mp4$/i.test(u.pathname);
 }
 
-function readMyMedia() {
-    if (!fs.existsSync(MY_MEDIA_PATH)) {
-        return [];
-    }
-    try {
-        const data = JSON.parse(fs.readFileSync(MY_MEDIA_PATH, 'utf-8'));
-        return Array.isArray(data) ? data : [];
-    } catch (e) {
-        console.error(`Could not read my-media.json: ${e.message}`);
-        return [];
-    }
-}
-
-async function readQueues(client) {
-    const jobs = new Map();
-    const paths = [];
-    for (const target of TARGETS) {
-        const remote = `${target}/${QUEUE_REL}`;
-        try {
-            const raw = await ftpReadText(client, remote);
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-                paths.push(remote);
-                for (const job of parsed) {
-                    if (job && job.id && job.url && !jobs.has(job.id)) {
-                        jobs.set(job.id, job);
-                    }
-                }
-                console.log(`Queue ${remote}: ${parsed.length} jobs`);
-            }
-        } catch (e) {
-            /* no queue file in this copy yet */
-        }
-    }
-    return { jobs, paths };
-}
-
-function addDispatchJob(jobs) {
-    const url = (process.env.DISPATCH_URL || '').trim();
-    if (!url) {
-        return;
-    }
-    if (!isAllowedUrl(url)) {
-        console.error(`DISPATCH_URL is not an allowed .mp4 url: ${url}`);
-        return;
-    }
-    const id = md5(url);
-    if (jobs.has(id)) {
-        return;
-    }
-    const episode = (process.env.DISPATCH_EPISODE || '').trim() ||
-        decodeURIComponent(url.split('/').pop().replace(/\.mp4$/i, ''));
-    jobs.set(id, {
-        id,
-        url,
-        show: (process.env.DISPATCH_SHOW || '').trim(),
-        episode,
-        status: 'pending',
-        attempts: 0,
-        created_at: new Date().toISOString()
-    });
-    console.log(`Added dispatch job ${id} (${episode})`);
-}
-
-async function writeQueues(client, paths, jobs) {
-    if (!paths.length) {
-        return;
-    }
-    const text = JSON.stringify(jobs, null, 2) + '\n';
-    for (const remote of paths) {
-        await ftpWriteText(client, remote, text);
-        console.log(`Updated ${remote} (${jobs.length} jobs left)`);
-    }
-}
-
 function run(cmd, args, timeout) {
     execFileSync(cmd, args, {
         stdio: ['ignore', 'inherit', 'inherit'],
@@ -181,117 +104,95 @@ function ffmpegArgs(src, out) {
     ];
 }
 
-async function downloadAndTranscode(job, tmpDir) {
+function downloadAndTranscode(job, tmpDir) {
     const src = path.join(tmpDir, job.id + '.src.mp4');
     const out = path.join(tmpDir, job.id + '.mp4');
-    console.log(`  downloading ${job.url}`);
+    console.log(`Downloading ${job.url}`);
     run('curl', ['-L', '--fail', '--retry', '3', '--retry-delay', '5', '-sS', '-o', src, job.url],
         DOWNLOAD_TIMEOUT_MS);
     const srcSize = fs.statSync(src).size;
     if (srcSize < 1000000) {
         throw new Error(`source too small (${srcSize} bytes)`);
     }
-    console.log(`  downloaded ${(srcSize / 1048576).toFixed(1)} MB, transcoding...`);
+    console.log(`Downloaded ${(srcSize / 1048576).toFixed(1)} MB, transcoding to 720p...`);
     run('ffmpeg', ffmpegArgs(src, out), TRANSCODE_TIMEOUT_MS);
     fs.unlinkSync(src);
     const outSize = fs.statSync(out).size;
     if (outSize < 500000) {
         throw new Error(`transcoded file too small (${outSize} bytes)`);
     }
-    console.log(`  transcoded to ${(outSize / 1048576).toFixed(1)} MB`);
+    console.log(`Transcoded to ${(outSize / 1048576).toFixed(1)} MB`);
     return { out, outSize };
 }
 
-async function uploadMedia(client, localFile, id) {
-    for (const target of TARGETS) {
-        const remote = `${target}/${MEDIA_REL}/${id}.mp4`;
-        await client.ensureDir(path.posix.dirname(remote));
-        await client.uploadFrom(fs.createReadStream(localFile), remote);
-        console.log(`  uploaded ${remote}`);
-    }
-}
-
-async function processOnce() {
-    const client = await ftpClient();
-    console.log('Connected to FTP');
+async function readLibrary(client) {
     try {
-        const { jobs, paths } = await readQueues(client);
-        addDispatchJob(jobs);
-
-        const myMedia = readMyMedia();
-        const haveIds = new Set(myMedia.map((m) => m && m.id));
-
-        let queueDirty = false;
-        for (const [id] of Array.from(jobs.entries())) {
-            if (haveIds.has(id)) {
-                jobs.delete(id);
-                queueDirty = true;
-            }
-        }
-
-        const pending = Array.from(jobs.values()).filter((job) =>
-            (job.status === 'pending' || job.status === 'failed' || !job.status) &&
-            (parseInt(job.attempts || '0', 10) || 0) < MAX_ATTEMPTS
-        ).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
-
-        console.log(`Pending jobs: ${pending.length}`);
-        const todo = pending.slice(0, MAX_JOBS);
-        if (!todo.length) {
-            if (queueDirty) {
-                await writeQueues(client, paths, Array.from(jobs.values()));
-            }
-            return;
-        }
-
-        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
-        let mediaChanged = false;
-        try {
-            for (const job of todo) {
-                const id = job.id;
-                console.log(`\n=== ${job.show ? job.show + ' - ' : ''}${job.episode || job.url}`);
-                try {
-                    const { out, outSize } = await downloadAndTranscode(job, tmpDir);
-                    await uploadMedia(client, out, id);
-                    fs.unlinkSync(out);
-
-                    myMedia.unshift({
-                        id,
-                        source: job.url,
-                        url: `${MEDIA_BASE}/${id}.mp4`,
-                        show: job.show || '',
-                        episode: job.episode || '',
-                        size_bytes: outSize,
-                        added_at: new Date().toISOString()
-                    });
-                    mediaChanged = true;
-                    jobs.delete(id);
-                    console.log(`  added to library: ${MEDIA_BASE}/${id}.mp4`);
-                } catch (e) {
-                    const message = (e && e.message) ? e.message : String(e);
-                    console.error(`  job ${id} failed: ${message}`);
-                    job.attempts = (parseInt(job.attempts || '0', 10) || 0) + 1;
-                    job.status = 'failed';
-                    job.error = message.slice(0, 300);
-                    job.failed_at = new Date().toISOString();
-                }
-            }
-        } finally {
-            fs.rmSync(tmpDir, { recursive: true, force: true });
-        }
-
-        await writeQueues(client, paths, Array.from(jobs.values()));
-
-        if (mediaChanged) {
-            fs.writeFileSync(MY_MEDIA_PATH, JSON.stringify(myMedia, null, 2) + '\n', 'utf-8');
-            console.log(`\nmy-media.json updated: ${myMedia.length} items`);
-        }
-    } finally {
-        client.close();
+        const raw = await ftpReadText(client, LIBRARY_PATH);
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+    } catch (e) {
+        console.log(`No readable my-media.json yet (${e.message})`);
+        return [];
     }
 }
 
 async function main() {
-    await processOnce();
+    const url = (process.env.DISPATCH_URL || '').trim();
+    if (!url) {
+        throw new Error('DISPATCH_URL is empty: trigger this workflow via the TV app download button');
+    }
+    if (!isAllowedUrl(url)) {
+        throw new Error(`Not an allowed .mp4 stream url: ${url}`);
+    }
+    const id = md5(url);
+    const episode = (process.env.DISPATCH_EPISODE || '').trim() ||
+        decodeURIComponent(url.split('/').pop().replace(/\.mp4$/i, ''));
+    const job = {
+        id,
+        url,
+        show: (process.env.DISPATCH_SHOW || '').trim(),
+        episode
+    };
+
+    const client = await ftpClient();
+    console.log('Connected to FTP (FTPS)');
+    try {
+        const library = await readLibrary(client);
+        const existing = library.find((it) => it && it.id === id);
+        if (existing && existing.url) {
+            console.log(`Already in library: ${existing.url}`);
+            return;
+        }
+
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
+        let outSize;
+        try {
+            const result = downloadAndTranscode(job, tmpDir);
+            outSize = result.outSize;
+
+            await client.ensureDir(MEDIA_DIR);
+            const remote = `${MEDIA_DIR}/${id}.mp4`;
+            await client.uploadFrom(fs.createReadStream(result.out), remote);
+            console.log(`Uploaded ${remote}`);
+
+            library.unshift({
+                id,
+                source: url,
+                url: `${MEDIA_BASE}/${id}.mp4`,
+                show: job.show,
+                episode,
+                size_bytes: outSize,
+                added_at: new Date().toISOString()
+            });
+            await ftpWriteText(client, LIBRARY_PATH, JSON.stringify(library, null, 2) + '\n');
+            console.log(`Updated ${LIBRARY_PATH}: ${library.length} items`);
+            console.log(`Added to library: ${MEDIA_BASE}/${id}.mp4`);
+        } finally {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+    } finally {
+        client.close();
+    }
 }
 
 main().catch((e) => {
