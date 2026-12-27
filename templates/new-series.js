@@ -82,6 +82,14 @@
         return !!url && /^https?:\/\/.+\.mp4(\?.*)?$/i.test(url);
     }
 
+    function isYoutubeUrl(url) {
+        return !!url && /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/)|youtu\.be\/)[\w-]{6,}/i.test(url);
+    }
+
+    function canDownload(url) {
+        return isDirectMp4(url) || isYoutubeUrl(url);
+    }
+
     function pickStream(ep) {
         var streams = (ep && ep.streams) ? ep.streams : [];
         for (var i = 0; i < streams.length; i++) {
@@ -125,7 +133,7 @@
         for (var i = 0; i < eps.length; i++) {
             if (!dlButtons[i]) { continue; }
             var stream = pickStream(eps[i]);
-            if (isDirectMp4(stream) && findLibraryItem(stream)) {
+            if (canDownload(stream) && findLibraryItem(stream)) {
                 dlStates[i] = 'done';
                 updateDlButton(i);
             }
@@ -241,7 +249,7 @@
                     item.appendChild(tag);
                 }
 
-                if (isDirectMp4(stream)) {
+                if (canDownload(stream)) {
                     var lib = findLibraryItem(stream);
                     dlStates[idx] = lib ? 'done' : 'idle';
 
@@ -332,7 +340,7 @@
         var ep = eps[idx];
         if (!ep) { return; }
         var stream = pickStream(ep);
-        if (!isDirectMp4(stream)) { return; }
+        if (!canDownload(stream)) { return; }
         var st = dlStates[idx];
         if (st === 'queued' || st === 'done') { return; }
 

@@ -74,12 +74,32 @@ async function ftpWriteText(client, remotePath, text) {
     await client.uploadFrom(Readable.from([Buffer.from(text, 'utf-8')]), remotePath);
 }
 
+const YOUTUBE_HOSTS = ['www.youtube.com', 'youtube.com', 'm.youtube.com', 'youtu.be'];
+
+function parseYoutubeId(url) {
+    let u;
+    try { u = new URL(url); } catch (e) { return null; }
+    const host = u.hostname.toLowerCase();
+    if (YOUTUBE_HOSTS.indexOf(host) === -1) { return null; }
+    if (host === 'youtu.be') {
+        const m = u.pathname.match(/^\/([\w-]{6,})/);
+        return m ? m[1] : null;
+    }
+    const m = u.pathname.match(/^\/(?:embed|shorts|v)\/([\w-]{6,})/);
+    if (m) { return m[1]; }
+    const v = u.searchParams.get('v');
+    return (v && /^[\w-]{6,}$/.test(v)) ? v : null;
+}
+
 function isAllowedUrl(url) {
     let u;
     try {
         u = new URL(url);
     } catch (e) {
         return false;
+    }
+    if (parseYoutubeId(url)) {
+        return true;
     }
     return u.protocol === 'https:' &&
         ALLOWED_HOSTS.indexOf(u.hostname.toLowerCase()) !== -1 &&
@@ -222,7 +242,78 @@ function spawnAndWait(cmd, args, opts) {
     });
 }
 
+function spawnYtDlp(args, onLine) {
+    return new Promise((resolve, reject) => {
+        let fellBack = false;
+        const start = (cmd, fullArgs) => {
+            const child = spawn(cmd, fullArgs, { stdio: ['ignore', 'pipe', 'inherit'] });
+            let buf = '';
+            child.on('error', (err) => {
+                if (!fellBack && cmd === 'yt-dlp' && err && err.code === 'ENOENT') {
+                    fellBack = true;
+                    start('python3', ['-m', 'yt_dlp'].concat(args));
+                    return;
+                }
+                reject(err);
+            });
+            child.stdout.on('data', (chunk) => {
+                if (!onLine) { return; }
+                buf += chunk.toString();
+                let idx;
+                while ((idx = buf.indexOf('\n')) !== -1) {
+                    onLine(buf.slice(0, idx).trim());
+                    buf = buf.slice(idx + 1);
+                }
+            });
+            child.on('close', (code) => {
+                if (fellBack && cmd === 'yt-dlp') { return; }
+                if (code === 0) {
+                    resolve();
+                } else {
+                    reject(new Error(`yt-dlp exited with code ${code}`));
+                }
+            });
+        };
+        start('yt-dlp', args);
+    });
+}
+
+async function downloadYoutubeSource(job, src, reporter) {
+    const videoId = parseYoutubeId(job.url);
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    console.log(`Downloading from YouTube: ${watchUrl}`);
+    reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
+
+    const args = [
+        '--no-playlist', '--no-warnings', '--newline', '--no-part',
+        '--extractor-args', 'youtube:player_client=android,android_vr,ios',
+        '-f', 'bv*[height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480][ext=mp4]/b[ext=mp4]/b',
+        '--merge-output-format', 'mp4',
+        '-o', src,
+        watchUrl
+    ];
+    await spawnYtDlp(args, (line) => {
+        const m = line.match(/^\[download\]\s+(\d+(?:\.\d+)?)%/);
+        if (!m) { return; }
+        reporter.set({
+            stage: 'downloading',
+            progress: Math.min(99, Math.floor(parseFloat(m[1]))),
+            eta_seconds: null
+        });
+    });
+
+    const srcSize = fs.statSync(src).size;
+    if (srcSize < 100000) {
+        throw new Error(`youtube source too small (${srcSize} bytes)`);
+    }
+    console.log(`Downloaded ${(srcSize / 1048576).toFixed(1)} MB`);
+    return srcSize;
+}
+
 async function downloadSource(job, src, reporter) {
+    if (parseYoutubeId(job.url)) {
+        return downloadYoutubeSource(job, src, reporter);
+    }
     const total = await getRemoteSize(job.url);
     console.log(`Downloading ${job.url} (size: ${total || 'unknown'})`);
     reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
