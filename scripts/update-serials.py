@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
-Update serials.json from ispanechannel.it.com (PersianMovieBox).
+Update serials.json and new-series.json from ispanechannel.it.com (PersianMovieBox).
 
 - Scrapes the TV Shows archive pages 1 and 2.
 - For each show: extracts all episodes and their stream links.
 - Keeps shows that already exist in serials.json even if they are no longer
   on archive pages 1-2 (fetched individually), so older episodes stay fresh.
-- Writes serials.json back (formatted, UTF-8). Only writes when changed.
+- Writes serials.json and new-series.json back (formatted, UTF-8). Only writes
+  when changed.
+
+new-series.json is the ordered list of shows on archive page 1 (the latest
+series on the site) with poster image + episodes; the TV app's "سریال های جدید"
+section reads it.
 
 Needs: aiohttp  (install with: pip install aiohttp)
 """
@@ -20,6 +25,8 @@ import aiohttp
 BASE = "https://ispanechannel.it.com"
 ARCHIVE_PAGES = [f"{BASE}/serial/", f"{BASE}/serial/page/2/"]
 OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "serials.json")
+OUTPUT_NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "new-series.json")
+NEW_SERIES_MIN = 5
 CONCURRENCY = 20
 TIMEOUT = 30
 
@@ -48,6 +55,43 @@ def get_show_links_from_archive(html):
             seen.add(url)
             shows.append((title, url))
     return shows
+
+
+def get_show_cards_from_archive(html):
+    """Extract show cards (title, url, poster image) in archive order.
+
+    Each card is a <div class="tv-show post-NNN"> block with the poster link
+    and image before <div class="tv-show__body">, which holds the title.
+    """
+    titles = {}
+    for title, url in get_show_links_from_archive(html):
+        titles.setdefault(url.rstrip("/"), title)
+
+    cards = []
+    seen = set()
+    for m in re.finditer(
+        r'<div class="tv-show post-\d+[^"]*">(.*?)<div class="tv-show__body">',
+        html,
+        re.S,
+    ):
+        block = m.group(1)
+        link = re.search(r'<a href="(https://ispanechannel\.it\.com/tv-show/[^"]+/)"', block)
+        if not link:
+            continue
+        url = link.group(1).rstrip("/")
+        if url in seen:
+            continue
+        title = titles.get(url)
+        if not title:
+            continue
+        seen.add(url)
+        img = re.search(r'<img[^>]+src="([^"]+)"', block)
+        cards.append({
+            "title": title,
+            "url": url,
+            "image": img.group(1) if img else "",
+        })
+    return cards
 
 
 def get_episodes_from_show(html):
@@ -150,6 +194,23 @@ async def fill_episode(session, sem, ep):
     return ep
 
 
+def write_if_changed(path, data):
+    """Write pretty JSON only when its content changed. Returns True if written."""
+    output = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    old_text = None
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                old_text = f.read()
+        except Exception:
+            old_text = None
+    if old_text == output:
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(output)
+    return True
+
+
 async def main():
     sem = asyncio.Semaphore(CONCURRENCY)
 
@@ -179,6 +240,13 @@ async def main():
                     shows.append((title, url))
 
         print(f"Shows on archive pages 1-2: {len(shows)}", file=sys.stderr)
+
+        # 1b) ordered + illustrated list from archive page 1 (the latest series)
+        page1_cards = (
+            get_show_cards_from_archive(archive_htmls[0])
+            if archive_htmls and archive_htmls[0] else []
+        )
+        print(f"Shows on archive page 1: {len(page1_cards)}", file=sys.stderr)
 
         # 2) old shows no longer on pages 1-2 -> keep & refresh individually
         known = {url for _, url in shows}
@@ -231,21 +299,49 @@ async def main():
                   file=sys.stderr)
             sys.exit(1)
 
-        output = json.dumps(merged, ensure_ascii=False, indent=2) + "\n"
+        # 7) serials.json
+        if write_if_changed(OUTPUT, merged):
+            ep_count = sum(len(e["episodes"]) for e in merged.values())
+            stream_count = sum(
+                sum(len(ep["streams"]) for ep in e["episodes"]) for e in merged.values()
+            )
+            print(f"Updated serials.json: {len(merged)} shows, {ep_count} episodes, "
+                  f"{stream_count} stream links.", file=sys.stderr)
+        else:
+            print("serials.json: no changes.", file=sys.stderr)
 
-        if old == merged:
-            print("No changes.", file=sys.stderr)
-            return
+        # 8) new-series.json: page-1 shows in site order, with image + episodes.
+        by_url = {}
+        for title, entry in merged.items():
+            url = (entry.get("show_url") or "").rstrip("/")
+            if url:
+                by_url[url] = (title, entry)
 
-        with open(OUTPUT, "w", encoding="utf-8") as f:
-            f.write(output)
+        new_series = []
+        for card in page1_cards:
+            hit = by_url.get(card["url"])
+            if not hit:
+                continue
+            title, entry = hit
+            episodes = entry.get("episodes") or []
+            if not episodes:
+                continue
+            new_series.append({
+                "title": title,
+                "url": entry.get("show_url") or card["url"],
+                "image": card.get("image") or "",
+                "episodes": episodes,
+            })
 
-        ep_count = sum(len(e["episodes"]) for e in merged.values())
-        stream_count = sum(
-            sum(len(ep["streams"]) for ep in e["episodes"]) for e in merged.values()
-        )
-        print(f"Updated serials.json: {len(merged)} shows, {ep_count} episodes, "
-              f"{stream_count} stream links.", file=sys.stderr)
+        if len(new_series) < NEW_SERIES_MIN:
+            print(f"Warning: only {len(new_series)} new series scraped (<{NEW_SERIES_MIN}); "
+                  "keeping existing new-series.json.", file=sys.stderr)
+        elif write_if_changed(OUTPUT_NEW, new_series):
+            ep_count = sum(len(s["episodes"]) for s in new_series)
+            print(f"Updated new-series.json: {len(new_series)} shows, "
+                  f"{ep_count} episodes.", file=sys.stderr)
+        else:
+            print("new-series.json: no changes.", file=sys.stderr)
 
 
 if __name__ == "__main__":

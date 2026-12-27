@@ -1,0 +1,80 @@
+name: Process TV download requests
+
+on:
+  schedule:
+    # keep the queue responsive; a run with nothing queued finishes in seconds
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Direct .mp4 stream URL (optional)"
+        required: false
+      show:
+        description: "Show title (optional)"
+        required: false
+      episode:
+        description: "Episode title (optional)"
+        required: false
+
+concurrency:
+  group: process-downloads
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Download, transcode and upload queued episodes
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+          MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+          DISPATCH_URL: ${{ github.event.inputs.url }}
+          DISPATCH_SHOW: ${{ github.event.inputs.show }}
+          DISPATCH_EPISODE: ${{ github.event.inputs.episode }}
+        run: node scripts/process-downloads.js
+
+      - name: Commit my-media.json if changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f my-media.json ]; then git add my-media.json; fi
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Add downloaded episode to my-media.json"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build TV app files
+        if: steps.commit.outputs.changed == 'true'
+        run: node scripts/build-tv.js
+
+      - name: Upload to host via FTP (both /tv and /public_html/tv)
+        if: steps.commit.outputs.changed == 'true'
+        run: node scripts/sync-host-tv.js
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}

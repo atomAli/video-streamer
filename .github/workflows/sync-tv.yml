@@ -5,6 +5,8 @@ on:
     paths:
       - 'movies.json'
       - 'serials.json'
+      - 'new-series.json'
+      - 'my-media.json'
       - 'scripts/build-tv.js'
       - 'scripts/sync-host-tv.js'
       - 'templates/**'

@@ -1,0 +1,258 @@
+/* "سریال های جدید" section styles (TV app). Flat and light. */
+
+* {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.ns-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding: 24px 32px 32px;
+    background: #05070d;
+    color: #ffffff;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+}
+
+.ns-top {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #1c2536;
+}
+
+.ns-back {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #e6eefc;
+    background: #1d1030;
+    border: 1px solid #4a2a55;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+}
+
+.ns-back:hover,
+.ns-back:focus {
+    background: #2a1840;
+    border-color: #00b4ff;
+    color: #ffffff;
+}
+
+.ns-title {
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    flex: 1;
+    margin-left: 16px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ns-count {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    margin-left: 12px;
+    font-size: 14px;
+    color: #6b7a94;
+}
+
+.ns-grid {
+    position: relative;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    flex: 1;
+    padding-top: 16px;
+    overflow-y: auto;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-content: flex-start;
+    align-content: flex-start;
+}
+
+.ns-card {
+    width: 25%;
+    padding: 0 10px 16px 0;
+}
+
+.ns-card-inner {
+    background: #0d1322;
+    border: 1px solid #16202f;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.ns-card:hover .ns-card-inner,
+.ns-card.focused .ns-card-inner {
+    background: #12314a;
+    border-color: #00b4ff;
+}
+
+.ns-poster {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #0a1220;
+}
+
+.ns-noposter {
+    position: relative;
+    width: 100%;
+    padding-bottom: 57.1%;
+    background: #0a1220;
+}
+
+.ns-noposter span {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 56px;
+    margin-top: -28px;
+    line-height: 56px;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 700;
+    color: #2f4a6b;
+}
+
+.ns-name {
+    padding: 10px 12px 12px;
+    font-size: 15px;
+    color: #d5ddee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ns-card.focused .ns-name {
+    color: #ffffff;
+}
+
+.ns-list {
+    position: relative;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    flex: 1;
+    padding-top: 16px;
+    overflow-y: auto;
+}
+
+.ns-ep {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    background: #0d1322;
+    border: 1px solid #16202f;
+    border-radius: 8px;
+    font-size: 16px;
+    color: #d5ddee;
+    cursor: pointer;
+}
+
+.ns-ep:hover,
+.ns-ep.focused {
+    background: #12314a;
+    border-color: #00b4ff;
+    color: #ffffff;
+}
+
+.ns-ep.disabled {
+    color: #6b7a94;
+}
+
+.ns-ep-title {
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ns-ep-tag {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    margin-left: 12px;
+    font-size: 12px;
+    color: #6b7a94;
+}
+
+.ns-dl {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    margin-left: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #e6eefc;
+    background: #16202f;
+    border: 1px solid #2a3a55;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+}
+
+.ns-dl:hover,
+.ns-dl.focused {
+    background: #12314a;
+    border-color: #00b4ff;
+    color: #ffffff;
+}
+
+.ns-dl.done {
+    color: #7fe0a0;
+    border-color: #245a3a;
+}
+
+.ns-dl.queued {
+    color: #ffd27f;
+    border-color: #6b5220;
+}
+
+.ns-empty {
+    width: 100%;
+    padding: 32px 0;
+    text-align: center;
+    font-size: 16px;
+    color: #6b7a94;
+}
