@@ -3,9 +3,16 @@ name: Process TV download requests
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: "download | delete"
+        required: false
+        default: download
+      id:
+        description: "Episode id (md5 of url) for delete"
+        required: false
       url:
         description: "Direct .mp4 stream URL"
-        required: true
+        required: false
       show:
         description: "Show title"
         required: false
@@ -32,9 +39,11 @@ jobs:
       - run: npm ci
 
       - name: Install ffmpeg
+        if: github.event.inputs.action != 'delete'
         run: sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Install yt-dlp
+        if: github.event.inputs.action != 'delete'
         run: sudo curl -fsSL -o /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp && sudo chmod a+rx /usr/local/bin/yt-dlp
 
       - name: Download, transcode and upload the episode
@@ -44,6 +53,8 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
           MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+          DISPATCH_ACTION: ${{ github.event.inputs.action }}
+          DISPATCH_ID: ${{ github.event.inputs.id }}
           DISPATCH_URL: ${{ github.event.inputs.url }}
           DISPATCH_SHOW: ${{ github.event.inputs.show }}
           DISPATCH_EPISODE: ${{ github.event.inputs.episode }}

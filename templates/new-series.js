@@ -359,6 +359,7 @@
         var body = JSON.stringify({
             ref: cfg.ref || 'main',
             inputs: {
+                action: 'download',
                 url: stream,
                 show: currentShow ? currentShow.title : '',
                 episode: ep.title || ''

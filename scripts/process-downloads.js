@@ -572,8 +572,44 @@ async function registerInLibrary(job, outSize) {
 
 /* ------------------------------------------------------------------ */
 
+/* Remove an item from the library and delete its media files. */
+async function deleteMedia(id) {
+    const client = await connectFtp();
+    try {
+        const library = await readLibrary(client);
+        const remaining = library.filter((it) => it && it.id !== id);
+        if (remaining.length !== library.length) {
+            await ftpWriteText(client, LIBRARY_PATH, JSON.stringify(remaining, null, 2) + '\n');
+            console.log(`Removed ${id} from ${LIBRARY_PATH}: ${remaining.length} items left`);
+        } else {
+            console.log(`Not in ${LIBRARY_PATH}: ${id}`);
+        }
+        for (const remote of [`${MEDIA_DIR}/${id}.mp4`, `${MEDIA_DIR}/${id}.part`]) {
+            try {
+                await client.remove(remote);
+                console.log(`Removed ${remote}`);
+            } catch (e) {
+                console.log(`Could not remove ${remote}: ${e.message}`);
+            }
+        }
+    } finally {
+        client.close();
+    }
+}
+
 async function main() {
+    const action = (process.env.DISPATCH_ACTION || 'download').trim().toLowerCase();
     const url = (process.env.DISPATCH_URL || '').trim();
+
+    if (action === 'delete') {
+        const id = (process.env.DISPATCH_ID || '').trim() || (url ? md5(url) : '');
+        if (!/^[0-9a-f]{32}$/.test(id)) {
+            throw new Error('delete needs a valid id');
+        }
+        await deleteMedia(id);
+        return;
+    }
+
     if (!url) {
         throw new Error('DISPATCH_URL is empty: trigger this workflow via the TV app download button');
     }

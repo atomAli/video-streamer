@@ -2,6 +2,7 @@
  * My library - plays the downloaded movies/episodes from the download host.
  * Reads /tv/my-media.json (written by scripts/process-downloads.js) and
  * /tv/download-status.json (progress of downloads in progress).
+ * Each item has a حذف button that dispatches the workflow with action=delete.
  * Remote-friendly via VideoPlayer.
  */
 (function () {
@@ -10,8 +11,11 @@
     var items = [];
     var state = 'boot';
     var index = 0;
+    var part = 'row';      /* 'row' | 'del' */
     var lastLibraryRaw = null;
     var activeStatusCount = 0;
+    var deletePending = {}; /* id -> time of delete request */
+    var statusPollCount = 0;
     var statusTimer = null;
 
     var loadingEl, errorEl, errorMsgEl;
@@ -80,6 +84,17 @@
         var h = Math.floor(m / 60);
         var rem = m % 60;
         return 'زمان تقریبی: حدود ' + h + ' ساعت' + (rem ? ' و ' + rem + ' دقیقه' : '');
+    }
+
+    function isDeleting(item) {
+        if (!item || !item.id) { return false; }
+        var t = deletePending[item.id];
+        if (!t) { return false; }
+        if ((new Date().getTime() - t) > 150000) {
+            delete deletePending[item.id];
+            return false;
+        }
+        return true;
     }
 
     function renderStatus(list) {
@@ -192,6 +207,19 @@
                 tag.textContent = meta.join(' · ');
                 row.appendChild(tag);
 
+                if (item.id || item.source) {
+                    var del = document.createElement('button');
+                    del.className = 'ns-dl danger' + (part === 'del' && idx === index ? ' focused' : '');
+                    del.setAttribute('type', 'button');
+                    del.setAttribute('data-index', idx);
+                    del.textContent = isDeleting(item) ? 'در حال حذف' : 'حذف';
+                    del.addEventListener('click', function (e) {
+                        if (e && e.stopPropagation) { e.stopPropagation(); }
+                        requestDelete(idx);
+                    });
+                    row.appendChild(del);
+                }
+
                 row.addEventListener('click', function () { playItem(idx); });
                 libraryList.appendChild(row);
             })(i);
@@ -203,17 +231,77 @@
         var rows = libraryList.children;
         for (var i = 0; i < rows.length; i++) {
             var cls = 'ns-ep';
-            if (i === index) { cls += ' focused'; }
+            if (i === index && part === 'row') { cls += ' focused'; }
             if (!items[i].url) { cls += ' disabled'; }
             rows[i].className = cls;
+
+            var btn = rows[i].querySelector ? rows[i].querySelector('.ns-dl') : null;
+            if (btn) {
+                var bcls = 'ns-dl danger';
+                if (i === index && part === 'del') { bcls += ' focused'; }
+                btn.className = bcls;
+                btn.textContent = isDeleting(items[i]) ? 'در حال حذف' : 'حذف';
+            }
         }
         ensureVisible(libraryList, rows[index]);
+    }
+
+    function requestDelete(idx) {
+        var item = items[idx];
+        if (!item) { return; }
+        if (isDeleting(item)) { return; }
+        var id = item.id || '';
+        if (!/^[0-9a-f]{32}$/.test(id)) { return; }
+
+        var cfg = window.__CVP_TV_CONFIG__ || {};
+        if (!cfg.token || !cfg.repo || !cfg.workflow) { return; }
+
+        deletePending[id] = new Date().getTime();
+        applyFocus();
+
+        var apiUrl = 'https://api.github.com/repos/' + cfg.repo +
+            '/actions/workflows/' + cfg.workflow + '/dispatches';
+        var body = JSON.stringify({
+            ref: cfg.ref || 'main',
+            inputs: {
+                action: 'delete',
+                id: id,
+                url: item.source || '',
+                show: item.show || '',
+                episode: item.episode || ''
+            }
+        });
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', apiUrl, true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.token);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        if ('timeout' in xhr) { xhr.timeout = 20000; }
+        xhr.onload = function () {
+            if (xhr.status < 200 || xhr.status >= 300) {
+                delete deletePending[id];
+                applyFocus();
+            }
+        };
+        xhr.onerror = function () {
+            delete deletePending[id];
+            applyFocus();
+        };
+        if ('ontimeout' in xhr) {
+            xhr.ontimeout = function () {
+                delete deletePending[id];
+                applyFocus();
+            };
+        }
+        xhr.send(body);
     }
 
     function playItem(idx) {
         var item = items[idx];
         if (!item || !item.url) { return; }
         index = idx;
+        part = 'row';
         showView('player');
         VideoPlayer.stop();
         VideoPlayer.load(item.url, item.episode || item.title || '');
@@ -256,15 +344,29 @@
             var n = items.length;
             if (n > 0) {
                 if (k === 38) {
-                    if (index > 0) { index--; applyFocus(); }
+                    if (index > 0) { index--; part = 'row'; applyFocus(); }
                 } else if (k === 40) {
-                    if (index < n - 1) { index++; applyFocus(); }
+                    if (index < n - 1) { index++; part = 'row'; applyFocus(); }
+                } else if (k === 39) {
+                    if (part === 'row' && libraryList.children[index].querySelector('.ns-dl')) {
+                        part = 'del';
+                        applyFocus();
+                    }
+                } else if (k === 37) {
+                    if (part === 'del') {
+                        part = 'row';
+                        applyFocus();
+                    }
                 } else if (isEnter) {
-                    playItem(index);
+                    if (part === 'del') {
+                        requestDelete(index);
+                    } else {
+                        playItem(index);
+                    }
                 }
             }
             if (isBack) { e.preventDefault(); goMenu(); }
-            if (k === 38 || k === 40) { e.preventDefault(); }
+            if (k >= 37 && k <= 40) { e.preventDefault(); }
         } else if (state === 'player') {
             if (isBack) {
                 e.preventDefault();
@@ -303,6 +405,10 @@
             lastLibraryRaw = raw;
             if (index >= items.length) { index = Math.max(0, items.length - 1); }
             renderLibrary();
+            if (part === 'del') {
+                var frow = libraryList.children[index];
+                if (!frow || !frow.querySelector || !frow.querySelector('.ns-dl')) { part = 'row'; }
+            }
             applyFocus();
             if (!silent) { showView('library'); }
         };
@@ -342,6 +448,8 @@
         statusTimer = setInterval(function () {
             if (state === 'player') { return; }
             loadStatus();
+            statusPollCount++;
+            if (statusPollCount % 3 === 0) { loadLibrary(true); }
         }, 5000);
     }
 

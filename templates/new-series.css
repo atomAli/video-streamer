@@ -249,6 +249,19 @@
     border-color: #6b5220;
 }
 
+.ns-dl.danger {
+    color: #ffb0b0;
+    border-color: #5a2a2a;
+    background: #2a1414;
+}
+
+.ns-dl.danger:hover,
+.ns-dl.danger.focused {
+    background: #3a1c1c;
+    border-color: #ff8a8a;
+    color: #ffffff;
+}
+
 .ns-empty {
     width: 100%;
     padding: 32px 0;
