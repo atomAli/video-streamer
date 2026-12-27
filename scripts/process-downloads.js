@@ -142,52 +142,62 @@ async function readLibrary(client) {
 }
 
 /*
- * Upload the file in resumable form: the link to the host is slow and drops
- * long transfers, so every attempt appends from whatever the server already
- * has (APPE) instead of starting over.
+ * Upload the file in resumable form: the link to the host is slow and the
+ * server resets long transfers, so we upload to <id>.part and every attempt
+ * appends from whatever the server already has (APPE), then rename to <id>.mp4.
  */
 async function uploadFileResumable(job, out) {
     const remote = `${MEDIA_DIR}/${job.id}.mp4`;
+    const part = `${MEDIA_DIR}/${job.id}.part`;
     const total = fs.statSync(out).size;
     console.log(`Uploading ${(total / 1048576).toFixed(1)} MB to ${remote} ...`);
 
-    for (let attempt = 1; attempt <= 8; attempt++) {
+    for (let attempt = 1; attempt <= 20; attempt++) {
         let client;
         try {
             client = await connectFtp();
             await client.ensureDir(MEDIA_DIR);
 
+            if (attempt === 1) {
+                await client.remove(part, true);
+            }
+
             let remoteSize = 0;
             try {
-                const s = await client.size(remote);
+                const s = await client.size(part);
                 if (typeof s === 'number' && s >= 0 && s <= total) { remoteSize = s; }
             } catch (e) {
                 if (!/550|no such file/i.test(String(e.message))) { throw e; }
             }
 
-            if (remoteSize >= total) {
-                client.close();
-                console.log(`Upload complete (${total} bytes)`);
-                return;
-            }
-            if (remoteSize > 0) {
-                console.log(`Resuming upload at ${(remoteSize / 1048576).toFixed(1)} MB (attempt ${attempt})`);
-                await client.appendFrom(fs.createReadStream(out, { start: remoteSize }), remote);
-            } else {
-                await client.uploadFrom(fs.createReadStream(out), remote);
+            if (remoteSize < total) {
+                if (remoteSize > 0) {
+                    console.log(`Resuming upload at ${(remoteSize / 1048576).toFixed(1)} MB (attempt ${attempt})`);
+                    await client.appendFrom(fs.createReadStream(out, { start: remoteSize }), part);
+                } else {
+                    await client.uploadFrom(fs.createReadStream(out), part);
+                }
             }
 
-            const remoteAfter = await client.size(remote);
-            client.close();
+            let remoteAfter = 0;
+            try {
+                remoteAfter = await client.size(part);
+            } catch (e) {
+                remoteAfter = 0;
+            }
             if (remoteAfter >= total) {
+                await client.remove(remote, true);
+                await client.rename(part, remote);
+                client.close();
                 console.log(`Upload complete (${remoteAfter} bytes)`);
                 return;
             }
             console.log(`Upload ended early at ${remoteAfter} of ${total} bytes; continuing...`);
+            client.close();
         } catch (e) {
             console.error(`Upload attempt ${attempt} interrupted: ${e.message}`);
             if (client) { try { client.close(); } catch (err) { /* noop */ } }
-            await new Promise((r) => setTimeout(r, 5000));
+            await new Promise((r) => setTimeout(r, 3000));
         }
     }
     throw new Error('Upload failed after retries');
