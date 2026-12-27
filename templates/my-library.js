@@ -18,6 +18,28 @@
     var activeStatusItems = [];
     var statusFocus = -1;   /* >= 0: focus is on a download status cancel button */
     var cancelledStatus = {}; /* id -> time of cancel request */
+    var CANCELLED_KEY = 'tv_cancelled_status';
+
+    function loadCancelledStatus() {
+        try {
+            var raw = window.localStorage.getItem(CANCELLED_KEY);
+            if (!raw) { return; }
+            var obj = JSON.parse(raw);
+            if (!obj || typeof obj !== 'object') { return; }
+            var nowT = new Date().getTime();
+            for (var id in obj) {
+                if (obj.hasOwnProperty && !obj.hasOwnProperty(id)) { continue; }
+                var t = Number(obj[id]) || 0;
+                if (t > 0 && (nowT - t) < 600000) { cancelledStatus[id] = t; }
+            }
+        } catch (e) { /* noop */ }
+    }
+
+    function saveCancelledStatus() {
+        try {
+            window.localStorage.setItem(CANCELLED_KEY, JSON.stringify(cancelledStatus));
+        } catch (e) { /* noop */ }
+    }
     var statusPollCount = 0;
     var statusTimer = null;
 
@@ -198,6 +220,7 @@
         if (!cfg.token || !cfg.repo || !cfg.workflow) { return; }
 
         cancelledStatus[it.id] = new Date().getTime();
+        saveCancelledStatus();
         renderStatus(activeStatusItems.slice());
 
         var xhr = new XMLHttpRequest();
@@ -233,7 +256,7 @@
             }
             cancelRun(runId);
         };
-        xhr.onerror = function () { delete cancelledStatus[it.id]; loadStatus(); };
+        xhr.onerror = function () { delete cancelledStatus[it.id]; saveCancelledStatus(); loadStatus(); };
         xhr.send();
     }
 
@@ -577,6 +600,7 @@
         wireButtons();
         window.addEventListener('keydown', onKeyDown, false);
 
+        loadCancelledStatus();
         loadLibrary(false);
         loadStatus();
         statusTimer = setInterval(function () {
