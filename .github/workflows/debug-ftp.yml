@@ -23,3 +23,21 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
         run: node scripts/debug-ftp.js
+
+      - name: curl FTP tests
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          head -c 4207 /dev/zero | tr '\0' 'c' > /tmp/curl-test.bin
+          echo "--- curl default (EPSV) ---"
+          curl -sS --max-time 20 --user "$FTP_USER:$FTP_PASSWORD" -T /tmp/curl-test.bin "ftp://$FTP_HOST:${FTP_PORT}/public_html/tv/api/curl-epsv.bin"; echo "exit=$?"
+          echo "--- curl PASV (disable-epsv) ---"
+          curl -sS --max-time 20 --disable-epsv --user "$FTP_USER:$FTP_PASSWORD" -T /tmp/curl-test.bin "ftp://$FTP_HOST:${FTP_PORT}/public_html/tv/api/curl-pasv.bin"; echo "exit=$?"
+          echo "--- sizes via curl HEAD ---"
+          for f in php-test.php pasv-test.bin ftps-test.bin curl-epsv.bin curl-pasv.bin; do
+            printf "%s -> " "$f"
+            curl -sS --max-time 15 --user "$FTP_USER:$FTP_PASSWORD" "ftp://$FTP_HOST:${FTP_PORT}/public_html/tv/api/$f" -o /dev/null -w "%{size_download}\n" || true
+          done
