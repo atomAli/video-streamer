@@ -1,5 +1,7 @@
 name: Process TV download requests
 
+run-name: "tv-dl ${{ inputs.url }}"
+
 on:
   workflow_dispatch:
     inputs:
@@ -19,29 +21,7 @@ permissions:
 jobs:
   process:
     runs-on: ubuntu-latest
-    timeout-minutes: 420
-
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - run: npm ci
-
-      - name: Install ffmpeg
-        run: sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg
-
-      - name: Download, transcode and upload the episode
-        env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_PORT: ${{ secrets.FTP_PORT }}
-          MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
-          DISPATCH_URL: ${{ github.event.inputs.url }}
-          DISPATCH_SHOW: ${{ github.event.inputs.show }}
-          DISPATCH_EPISODE: ${{ github.event.inputs.episode }}
-        run: node scripts/process-downloads.js
+      - name: Queue for the local worker
+        run: echo "Download request for ${{ inputs.url }} is picked up by scripts/local-worker.js on the Mac."
