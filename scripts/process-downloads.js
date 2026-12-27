@@ -141,15 +141,61 @@ async function readLibrary(client) {
     }
 }
 
-async function uploadAndRegister(job, out, outSize) {
-    const client = await connectFtp();
-    console.log('Connected to FTP (FTPS)');
-    try {
-        console.log(`Uploading ${(outSize / 1048576).toFixed(1)} MB to ${MEDIA_DIR}/${job.id}.mp4 ...`);
-        await client.ensureDir(MEDIA_DIR);
-        await client.uploadFrom(fs.createReadStream(out), `${MEDIA_DIR}/${job.id}.mp4`);
-        console.log(`Uploaded ${MEDIA_DIR}/${job.id}.mp4`);
+/*
+ * Upload the file in resumable form: the link to the host is slow and drops
+ * long transfers, so every attempt appends from whatever the server already
+ * has (APPE) instead of starting over.
+ */
+async function uploadFileResumable(job, out) {
+    const remote = `${MEDIA_DIR}/${job.id}.mp4`;
+    const total = fs.statSync(out).size;
+    console.log(`Uploading ${(total / 1048576).toFixed(1)} MB to ${remote} ...`);
 
+    for (let attempt = 1; attempt <= 8; attempt++) {
+        let client;
+        try {
+            client = await connectFtp();
+            await client.ensureDir(MEDIA_DIR);
+
+            let remoteSize = 0;
+            try {
+                const s = await client.size(remote);
+                if (typeof s === 'number' && s >= 0 && s <= total) { remoteSize = s; }
+            } catch (e) {
+                if (!/550|no such file/i.test(String(e.message))) { throw e; }
+            }
+
+            if (remoteSize >= total) {
+                client.close();
+                console.log(`Upload complete (${total} bytes)`);
+                return;
+            }
+            if (remoteSize > 0) {
+                console.log(`Resuming upload at ${(remoteSize / 1048576).toFixed(1)} MB (attempt ${attempt})`);
+                await client.appendFrom(fs.createReadStream(out, { start: remoteSize }), remote);
+            } else {
+                await client.uploadFrom(fs.createReadStream(out), remote);
+            }
+
+            const remoteAfter = await client.size(remote);
+            client.close();
+            if (remoteAfter >= total) {
+                console.log(`Upload complete (${remoteAfter} bytes)`);
+                return;
+            }
+            console.log(`Upload ended early at ${remoteAfter} of ${total} bytes; continuing...`);
+        } catch (e) {
+            console.error(`Upload attempt ${attempt} interrupted: ${e.message}`);
+            if (client) { try { client.close(); } catch (err) { /* noop */ } }
+            await new Promise((r) => setTimeout(r, 5000));
+        }
+    }
+    throw new Error('Upload failed after retries');
+}
+
+async function registerInLibrary(job, outSize) {
+    const client = await connectFtp();
+    try {
         const library = (await readLibrary(client)).filter((it) => it && it.id !== job.id);
         library.unshift({
             id: job.id,
@@ -202,22 +248,8 @@ async function main() {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
     try {
         const { out, outSize } = downloadAndTranscode(job, tmpDir);
-
-        /* Fresh FTP connection right before uploading; retry once on failure. */
-        let lastErr;
-        for (let attempt = 1; attempt <= 2; attempt++) {
-            try {
-                await uploadAndRegister(job, out, outSize);
-                return;
-            } catch (e) {
-                lastErr = e;
-                console.error(`Upload attempt ${attempt} failed: ${e.message}`);
-                if (attempt < 2) {
-                    await new Promise((r) => setTimeout(r, 5000));
-                }
-            }
-        }
-        throw lastErr;
+        await uploadFileResumable(job, out);
+        await registerInLibrary(job, outSize);
     } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
