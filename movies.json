@@ -312,5 +312,131 @@
     "streams": [
       "https://stream.farsicdn.co/movies/MordeKhor.mp4"
     ]
+  },
+  "Tars Az Ashkhaye Vaqei": {
+    "movie_url": "https://ispanechannel.it.com/movie/tars-az-ashkhaye-vaqei",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Tars-Az-Ashkhaye-Vaghei.mp4"
+    ]
+  },
+  "Taxidermy": {
+    "movie_url": "https://ispanechannel.it.com/movie/taxidermy",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Taxidremi.mp4"
+    ]
+  },
+  "Safar Be Limoonia": {
+    "movie_url": "https://ispanechannel.it.com/movie/safar-be-limoonia",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Limoonia.mp4"
+    ]
+  },
+  "Lebas Shaksi": {
+    "movie_url": "https://ispanechannel.it.com/movie/lebas-shaksi",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Lebas-Shakhsi.mp4"
+    ]
+  },
+  "Harchi to Begi": {
+    "movie_url": "https://ispanechannel.it.com/movie/harchi-to-begi",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Harchi-Begi.mp4"
+    ]
+  },
+  "Ghomarbaz": {
+    "movie_url": "https://ispanechannel.it.com/movie/ghomarbaz",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Ghomarbaz.mp4"
+    ]
+  },
+  "Balit": {
+    "movie_url": "https://ispanechannel.it.com/movie/balit",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Balit.mp4"
+    ]
+  },
+  "Mashqe emshab": {
+    "movie_url": "https://ispanechannel.it.com/movie/mashqe-emshab",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Mashqe-Emshab.mp4"
+    ]
+  },
+  "Khab Nama": {
+    "movie_url": "https://ispanechannel.it.com/movie/khab-nama",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Khab-Nama.mp4"
+    ]
+  },
+  "An Digari": {
+    "movie_url": "https://ispanechannel.it.com/movie/an-digari",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/An-Digari.mp4"
+    ]
+  },
+  "Antique": {
+    "movie_url": "https://ispanechannel.it.com/movie/antique",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Antique.mp4"
+    ]
+  },
+  "Ashe Khanoom Jan": {
+    "movie_url": "https://ispanechannel.it.com/movie/ashe-khanoom-jan",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Khanoom-Jan.mp4"
+    ]
+  },
+  "Majarajooi Dar Jazire Jamesbond": {
+    "movie_url": "https://ispanechannel.it.com/movie/majarajooi-dar-jazire-jamesbond",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Majarajooi-Dar-Jazire-Jamesbond.mp4"
+    ]
+  },
+  "Mahoor": {
+    "movie_url": "https://ispanechannel.it.com/movie/mahoor",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Mahoor.mp4"
+    ]
+  },
+  "Khar va Khak": {
+    "movie_url": "https://ispanechannel.it.com/movie/khar-va-khak",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Khar-Va-Khak.mp4"
+    ]
+  },
+  "Saqf": {
+    "movie_url": "https://ispanechannel.it.com/movie/saqf",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/saqf.mp4"
+    ]
+  },
+  "Napelon Dar Baqre Zardalo": {
+    "movie_url": "https://ispanechannel.it.com/movie/napelon-dar-baqre-zardalo",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Napoleon-Zardaloo.mp4"
+    ]
+  },
+  "Estakhr": {
+    "movie_url": "https://ispanechannel.it.com/movie/estakhr",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/estekhar.mp4"
+    ]
+  },
+  "Man Mitarsam": {
+    "movie_url": "https://ispanechannel.it.com/movie/man-mitarsam",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Man-Mitarsam.mp4"
+    ]
+  },
+  "Tehran Kenarat": {
+    "movie_url": "https://ispanechannel.it.com/movie/tehran-kenarat",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/Tehran-Kenaret.mp4"
+    ]
+  },
+  "Spinoff 1": {
+    "movie_url": "https://ispanechannel.it.com/movie/spinoff-1",
+    "streams": [
+      "https://stream.farsicdn.co/movies2/SpinOff-1.mp4"
+    ]
   }
 }
