@@ -1,6 +1,7 @@
 /*
  * My library - plays the downloaded movies/episodes from the download host.
- * Reads /tv/my-media.json (written by scripts/process-downloads.js).
+ * Reads /tv/my-media.json (written by scripts/process-downloads.js) and
+ * /tv/download-status.json (progress of downloads in progress).
  * Remote-friendly via VideoPlayer.
  */
 (function () {
@@ -9,9 +10,13 @@
     var items = [];
     var state = 'boot';
     var index = 0;
+    var lastLibraryRaw = null;
+    var activeStatusCount = 0;
+    var statusTimer = null;
 
     var loadingEl, errorEl, errorMsgEl;
     var libraryView, libraryList, libraryCount;
+    var statusSection, statusList;
     var playerView;
 
     function $(id) {
@@ -56,6 +61,103 @@
         if (!bytes || !isFinite(bytes)) { return ''; }
         var mb = bytes / (1024 * 1024);
         return Math.round(mb) + ' MB';
+    }
+
+    function stageLabel(stage) {
+        if (stage === 'downloading') { return 'در حال دانلود منبع'; }
+        if (stage === 'transcoding') { return 'در حال تبدیل به ۷۲۰p'; }
+        if (stage === 'uploading') { return 'در حال آپلود روی هاست'; }
+        if (stage === 'failed') { return 'خطا'; }
+        return 'در حال شروع';
+    }
+
+    function etaText(sec) {
+        if (sec === null || sec === undefined || !isFinite(sec) || sec < 0) { return ''; }
+        sec = Math.round(sec);
+        if (sec < 60) { return 'زمان تقریبی: کمتر از یک دقیقه'; }
+        var m = Math.ceil(sec / 60);
+        if (m < 60) { return 'زمان تقریبی: حدود ' + m + ' دقیقه'; }
+        var h = Math.floor(m / 60);
+        var rem = m % 60;
+        return 'زمان تقریبی: حدود ' + h + ' ساعت' + (rem ? ' و ' + rem + ' دقیقه' : '');
+    }
+
+    function renderStatus(list) {
+        if (!statusSection || !statusList) { return; }
+        var active = [];
+        for (var i = 0; i < list.length; i++) {
+            if (list[i] && list[i].stage) { active.push(list[i]); }
+        }
+        var prev = activeStatusCount;
+        activeStatusCount = active.length;
+
+        if (!active.length) {
+            statusSection.classList.add('hidden');
+            statusList.innerHTML = '';
+            if (prev > 0) { loadLibrary(true); }
+            return;
+        }
+
+        statusSection.classList.remove('hidden');
+        statusList.innerHTML = '';
+        for (var j = 0; j < active.length; j++) {
+            var it = active[j];
+            var row = document.createElement('div');
+            row.className = 'ns-dl-item' + (it.stage === 'failed' ? ' failed' : '');
+
+            var head = document.createElement('div');
+            head.className = 'ns-dl-head';
+
+            var name = document.createElement('span');
+            name.className = 'ns-dl-name';
+            name.textContent = (it.show ? it.show + ' - ' : '') + (it.episode || 'ویدیو');
+            head.appendChild(name);
+
+            var stage = document.createElement('span');
+            stage.className = 'ns-dl-stage';
+            stage.textContent = stageLabel(it.stage);
+            head.appendChild(stage);
+            row.appendChild(head);
+
+            var pct = Math.max(0, Math.min(100, Math.round(Number(it.progress) || 0)));
+            var bar = document.createElement('div');
+            bar.className = 'ns-dl-bar';
+            var fill = document.createElement('div');
+            fill.className = 'ns-dl-bar-fill';
+            fill.style.width = pct + '%';
+            bar.appendChild(fill);
+            row.appendChild(bar);
+
+            var meta = document.createElement('div');
+            meta.className = 'ns-dl-meta';
+            var left = document.createElement('span');
+            left.textContent = (it.stage === 'failed') ? (it.message || 'خطا در دانلود') : (pct + '%');
+            meta.appendChild(left);
+            var right = document.createElement('span');
+            right.textContent = (it.stage === 'failed') ? '' : etaText(it.eta_seconds);
+            meta.appendChild(right);
+            row.appendChild(meta);
+
+            statusList.appendChild(row);
+        }
+    }
+
+    function loadStatus() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '../download-status.json?_=' + (new Date().getTime()), true);
+        if ('timeout' in xhr) { xhr.timeout = 10000; }
+        xhr.onload = function () {
+            if (xhr.status < 200 || xhr.status >= 300) {
+                renderStatus([]);
+                return;
+            }
+            var doc = null;
+            try { doc = JSON.parse(xhr.responseText); } catch (e) { doc = null; }
+            var list = (doc && Array.isArray(doc.items)) ? doc.items : [];
+            renderStatus(list);
+        };
+        xhr.onerror = function () { /* keep whatever is shown */ };
+        xhr.send();
     }
 
     function renderLibrary() {
@@ -184,16 +286,10 @@
         }
     }
 
-    function onDomReady(fn) {
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            fn();
-        } else {
-            document.addEventListener('DOMContentLoaded', fn, false);
+    function loadLibrary(silent) {
+        if (!silent) {
+            showView('loading');
         }
-    }
-
-    function loadLibrary() {
-        showView('loading');
         var xhr = new XMLHttpRequest();
         xhr.open('GET', '../my-media.json?_=' + (new Date().getTime()), true);
         xhr.onload = function () {
@@ -201,13 +297,17 @@
             if (xhr.status >= 200 && xhr.status < 300) {
                 try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
             }
+            var raw = JSON.stringify(data || []);
             items = Array.isArray(data) ? data : [];
-            index = 0;
+            if (silent && raw === lastLibraryRaw) { return; }
+            lastLibraryRaw = raw;
+            if (index >= items.length) { index = Math.max(0, items.length - 1); }
             renderLibrary();
             applyFocus();
-            showView('library');
+            if (!silent) { showView('library'); }
         };
         xhr.onerror = function () {
+            if (silent) { return; }
             items = [];
             renderLibrary();
             showView('library');
@@ -222,6 +322,8 @@
         libraryView = $('library-view');
         libraryList = $('library-list');
         libraryCount = $('library-count');
+        statusSection = $('download-status');
+        statusList = $('download-status-list');
         playerView = $('player-view');
 
         document.title = 'فیلم و سریال های من';
@@ -235,7 +337,12 @@
         wireButtons();
         window.addEventListener('keydown', onKeyDown, false);
 
-        loadLibrary();
+        loadLibrary(false);
+        loadStatus();
+        statusTimer = setInterval(function () {
+            if (state === 'player') { return; }
+            loadStatus();
+        }, 5000);
     }
 
     if (typeof document.addEventListener === 'function') {

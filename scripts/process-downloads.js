@@ -9,22 +9,24 @@
  *
  * Steps:
  *   1. skip if the episode is already in the library
- *   2. download the stream
- *   3. transcode it to the same specs as the test stream (720p H.264 High@4.1,
- *      AAC LC 48k stereo, faststart MP4, ~1.2 Mbps)
- *   4. upload it to /public_html/tv/media/<id>.mp4 on the download host (FTPS)
+ *   2. download the stream                      (status: downloading)
+ *   3. transcode to the test stream specs       (status: transcoding)
+ *      720p H.264 High@4.1 + AAC LC 48k stereo, ~1.2 Mbps, faststart MP4
+ *   4. upload it to /public_html/tv/media/<id>.mp4 over FTPS  (status: uploading)
  *   5. add the streamable URL to /public_html/tv/my-media.json
  *      ("فیلم و سریال های من" page reads it)
  *
- * FTP connections are opened only when needed: the host drops idle control
- * connections, so we never keep one open during download/transcode.
+ * Progress is published to /public_html/tv/download-status.json so the
+ * "فیلم و سریال های من" page can show what is downloading and how long it
+ * has left. The status file never holds the password or stream url.
  */
 
 const { Client } = require('basic-ftp');
 const { PassThrough, Readable } = require('stream');
-const { execFileSync } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
+const https = require('https');
 const os = require('os');
 const path = require('path');
 
@@ -32,21 +34,21 @@ const path = require('path');
 const BASE = '/public_html/tv';
 const MEDIA_DIR = `${BASE}/media`;
 const LIBRARY_PATH = `${BASE}/my-media.json`;
+const STATUS_PATH = `${BASE}/download-status.json`;
 
 /* Public URL of the media files (keep in sync with MEDIA_BASE in templates/new-series.js) */
 const MEDIA_BASE = (process.env.MEDIA_BASE_URL || 'https://dl.shik.app/tv/media').replace(/\/+$/, '');
 
 const ALLOWED_HOSTS = ['stream.farsicdn.co', 'ispanechannel.it.com'];
-const DOWNLOAD_TIMEOUT_MS = 45 * 60 * 1000;
-const TRANSCODE_TIMEOUT_MS = 120 * 60 * 1000;
+const STATUS_MAX_AGE_MS = 3 * 60 * 60 * 1000;
 
 function md5(text) {
     return crypto.createHash('md5').update(text).digest('hex');
 }
 
-function connectFtp() {
-    const client = new Client(180000);
-    client.ftp.verbose = true;
+function connectFtp(timeoutMs) {
+    const client = new Client(timeoutMs || 180000);
+    client.ftp.verbose = false;
     /* The host needs explicit TLS: plain FTP data connections stall after the
        first packet from GitHub Actions runners. */
     return client.access({
@@ -84,19 +86,202 @@ function isAllowedUrl(url) {
         /\.mp4$/i.test(u.pathname);
 }
 
-function run(cmd, args, timeout) {
-    execFileSync(cmd, args, {
-        stdio: ['ignore', 'inherit', 'inherit'],
-        timeout,
-        maxBuffer: 8 * 1024 * 1024
+/* ------------------------------------------------------------------ */
+/* Progress status on the host (download-status.json)                  */
+/* ------------------------------------------------------------------ */
+
+class StatusReporter {
+    constructor(job) {
+        this.job = job;
+        this.item = {
+            id: job.id,
+            show: job.show,
+            episode: job.episode,
+            stage: 'queued',
+            progress: 0,
+            eta_seconds: null,
+            message: ''
+        };
+        this.client = null;
+        this.timer = null;
+        this.writing = false;
+        this.dirty = false;
+    }
+
+    set(patch) {
+        Object.assign(this.item, patch || {});
+        this.item.updated_at = new Date().toISOString();
+        this.schedule();
+    }
+
+    schedule() {
+        this.dirty = true;
+        if (this.writing || this.timer) { return; }
+        this.timer = setTimeout(() => {
+            this.timer = null;
+            this.run();
+        }, 50);
+    }
+
+    async run() {
+        if (this.writing) { return; }
+        this.writing = true;
+        while (this.dirty) {
+            this.dirty = false;
+            try {
+                await this.writeNow();
+            } catch (e) {
+                console.error('status update failed:', e.message);
+                if (this.client) {
+                    try { this.client.close(); } catch (err) { /* noop */ }
+                    this.client = null;
+                }
+                break;
+            }
+        }
+        this.writing = false;
+    }
+
+    async flush() {
+        if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+        this.dirty = true;
+        let guard = 0;
+        while (this.writing && guard++ < 100) {
+            await new Promise((r) => setTimeout(r, 100));
+        }
+        await this.run();
+    }
+
+    async writeNow() {
+        if (!this.client || this.client.closed) {
+            this.client = await connectFtp(30000);
+        }
+        let items = [];
+        try {
+            const parsed = JSON.parse(await ftpReadText(this.client, STATUS_PATH));
+            if (parsed && Array.isArray(parsed.items)) { items = parsed.items; }
+        } catch (e) { /* no status file yet */ }
+
+        const now = Date.now();
+        items = items.filter((it) =>
+            it && it.id && it.id !== this.job.id &&
+            (!it.updated_at || (now - Date.parse(it.updated_at)) < STATUS_MAX_AGE_MS)
+        );
+        if (this.item.stage !== 'done') { items.push(this.item); }
+
+        const out = { updated_at: new Date(now).toISOString(), items };
+        const text = JSON.stringify(out, null, 2) + '\n';
+        await this.client.uploadFrom(Readable.from([Buffer.from(text, 'utf-8')]), STATUS_PATH);
+    }
+
+    close() {
+        if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+        if (this.client) {
+            try { this.client.close(); } catch (e) { /* noop */ }
+            this.client = null;
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Download + transcode with progress                                  */
+/* ------------------------------------------------------------------ */
+
+function getRemoteSize(url) {
+    return new Promise((resolve) => {
+        let u;
+        try { u = new URL(url); } catch (e) { resolve(null); return; }
+        const req = https.request({
+            method: 'HEAD',
+            hostname: u.hostname,
+            path: u.pathname + u.search,
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            timeout: 15000
+        }, (res) => {
+            const len = parseInt(res.headers['content-length'] || '', 10);
+            res.resume();
+            resolve(Number.isFinite(len) && len > 0 ? len : null);
+        });
+        req.on('timeout', () => { req.destroy(); resolve(null); });
+        req.on('error', () => resolve(null));
+        req.end();
     });
 }
 
-function ffmpegArgs(src, out) {
-    /* Same specs as the test stream (templates/test.js): 720p H.264 High@4.1
-       yuv420p + AAC LC 48k stereo, ~1.2 Mbps video, faststart MP4. */
-    return [
-        '-y', '-hide_banner', '-loglevel', 'error', '-nostdin',
+function spawnAndWait(cmd, args, opts) {
+    return new Promise((resolve, reject) => {
+        const child = spawn(cmd, args, opts);
+        child.on('error', reject);
+        child.on('close', (code, signal) => {
+            if (code === 0) {
+                resolve();
+            } else {
+                reject(new Error(`${cmd} exited with code ${code}${signal ? ' (' + signal + ')' : ''}`));
+            }
+        });
+    });
+}
+
+async function downloadSource(job, src, reporter) {
+    const total = await getRemoteSize(job.url);
+    console.log(`Downloading ${job.url} (size: ${total || 'unknown'})`);
+    reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
+
+    const started = Date.now();
+    const timer = setInterval(() => {
+        if (!total) { return; }
+        let size = 0;
+        try { size = fs.statSync(src).size; } catch (e) { size = 0; }
+        const elapsed = (Date.now() - started) / 1000;
+        const speed = elapsed > 0 ? size / elapsed : 0;
+        reporter.set({
+            stage: 'downloading',
+            progress: Math.min(99, Math.floor(size / total * 100)),
+            eta_seconds: speed > 0 ? Math.round((total - size) / speed) : null
+        });
+    }, 4000);
+
+    try {
+        await spawnAndWait(
+            'curl',
+            ['-L', '--fail', '--retry', '3', '--retry-delay', '5', '-sS', '-o', src, job.url],
+            { stdio: ['ignore', 'ignore', 'inherit'] }
+        );
+    } finally {
+        clearInterval(timer);
+    }
+
+    const srcSize = fs.statSync(src).size;
+    if (srcSize < 1000000) {
+        throw new Error(`source too small (${srcSize} bytes)`);
+    }
+    console.log(`Downloaded ${(srcSize / 1048576).toFixed(1)} MB`);
+    return srcSize;
+}
+
+function probeDuration(file) {
+    try {
+        const out = execFileSync(
+            'ffprobe',
+            ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file],
+            { encoding: 'utf-8' }
+        );
+        const d = parseFloat(String(out).trim());
+        return Number.isFinite(d) && d > 0 ? d : 0;
+    } catch (e) {
+        return 0;
+    }
+}
+
+async function transcodeSource(src, out, reporter) {
+    const duration = probeDuration(src);
+    console.log(`Transcoding to 720p (source duration ${duration.toFixed(1)}s)...`);
+    reporter.set({ stage: 'transcoding', progress: 0, eta_seconds: null });
+
+    /* Same specs as the test stream (templates/test.js) */
+    const args = [
+        '-y', '-hide_banner', '-loglevel', 'error', '-nostdin', '-nostats',
+        '-progress', 'pipe:1',
         '-i', src,
         '-map', '0:v:0', '-map', '0:a:0?',
         '-c:v', 'libx264', '-preset', 'veryfast',
@@ -107,38 +292,82 @@ function ffmpegArgs(src, out) {
         '-movflags', '+faststart',
         out
     ];
-}
 
-function downloadAndTranscode(job, tmpDir) {
-    const src = path.join(tmpDir, job.id + '.src.mp4');
-    const out = path.join(tmpDir, job.id + '.mp4');
-    console.log(`Downloading ${job.url}`);
-    run('curl', ['-L', '--fail', '--retry', '3', '--retry-delay', '5', '-sS', '-o', src, job.url],
-        DOWNLOAD_TIMEOUT_MS);
-    const srcSize = fs.statSync(src).size;
-    if (srcSize < 1000000) {
-        throw new Error(`source too small (${srcSize} bytes)`);
-    }
-    console.log(`Downloaded ${(srcSize / 1048576).toFixed(1)} MB, transcoding to 720p...`);
-    run('ffmpeg', ffmpegArgs(src, out), TRANSCODE_TIMEOUT_MS);
-    fs.unlinkSync(src);
+    const child = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'inherit'] });
+    let buf = '';
+    let lastReport = 0;
+    const started = Date.now();
+    child.stdout.on('data', (chunk) => {
+        buf += chunk.toString();
+        let idx;
+        while ((idx = buf.indexOf('\n')) !== -1) {
+            const line = buf.slice(0, idx).trim();
+            buf = buf.slice(idx + 1);
+            const m = line.match(/^out_time_us=(\d+)/);
+            if (!m || !duration) { continue; }
+            const seconds = parseInt(m[1], 10) / 1000000;
+            const now = Date.now();
+            if (now - lastReport < 4000) { continue; }
+            lastReport = now;
+            const done = Math.min(duration, Math.max(0, seconds));
+            const elapsed = (now - started) / 1000;
+            reporter.set({
+                stage: 'transcoding',
+                progress: Math.min(99, Math.floor(done / duration * 100)),
+                eta_seconds: done > 1 ? Math.round(elapsed / done * (duration - done)) : null
+            });
+        }
+    });
+
+    await new Promise((resolve, reject) => {
+        child.on('error', reject);
+        child.on('close', (code) => {
+            if (code === 0) {
+                resolve();
+            } else {
+                reject(new Error(`ffmpeg exited with code ${code}`));
+            }
+        });
+    });
+
     const outSize = fs.statSync(out).size;
     if (outSize < 500000) {
         throw new Error(`transcoded file too small (${outSize} bytes)`);
     }
     console.log(`Transcoded to ${(outSize / 1048576).toFixed(1)} MB`);
-    return { out, outSize };
+    return outSize;
 }
 
-async function readLibrary(client) {
-    try {
-        const raw = await ftpReadText(client, LIBRARY_PATH);
-        const data = JSON.parse(raw);
-        return Array.isArray(data) ? data : [];
-    } catch (e) {
-        console.log(`No readable my-media.json yet (${e.message})`);
-        return [];
-    }
+function downloadAndTranscode(job, tmpDir, reporter) {
+    const src = path.join(tmpDir, job.id + '.src.mp4');
+    const out = path.join(tmpDir, job.id + '.mp4');
+    return (async () => {
+        await downloadSource(job, src, reporter);
+        const outSize = await transcodeSource(src, out, reporter);
+        fs.unlinkSync(src);
+        return { out, outSize };
+    })();
+}
+
+/* ------------------------------------------------------------------ */
+/* Upload (resumable) + library registration                           */
+/* ------------------------------------------------------------------ */
+
+/* A read stream that reports how many bytes have been read, for progress. */
+function progressStream(file, start, onBytes) {
+    const out = new PassThrough();
+    const src = fs.createReadStream(file, { start });
+    src.on('data', (chunk) => {
+        const ok = out.write(chunk);
+        onBytes(start + src.bytesRead);
+        if (!ok) {
+            src.pause();
+            out.once('drain', () => src.resume());
+        }
+    });
+    src.on('end', () => out.end());
+    src.on('error', (err) => out.destroy(err));
+    return out;
 }
 
 /*
@@ -146,11 +375,12 @@ async function readLibrary(client) {
  * server resets long transfers, so we upload to <id>.part and every attempt
  * appends from whatever the server already has (APPE), then rename to <id>.mp4.
  */
-async function uploadFileResumable(job, out) {
+async function uploadFileResumable(job, out, reporter) {
     const remote = `${MEDIA_DIR}/${job.id}.mp4`;
     const part = `${MEDIA_DIR}/${job.id}.part`;
     const total = fs.statSync(out).size;
     console.log(`Uploading ${(total / 1048576).toFixed(1)} MB to ${remote} ...`);
+    reporter.set({ stage: 'uploading', progress: 0, eta_seconds: null });
 
     for (let attempt = 1; attempt <= 20; attempt++) {
         let client;
@@ -171,11 +401,25 @@ async function uploadFileResumable(job, out) {
             }
 
             if (remoteSize < total) {
+                let lastT = Date.now();
+                let lastPos = remoteSize;
+                const onBytes = (pos) => {
+                    const now = Date.now();
+                    if (now - lastT < 4000) { return; }
+                    const speed = (pos - lastPos) / ((now - lastT) / 1000);
+                    lastT = now;
+                    lastPos = pos;
+                    reporter.set({
+                        stage: 'uploading',
+                        progress: Math.min(99, Math.floor(pos / total * 100)),
+                        eta_seconds: speed > 0.5 ? Math.round((total - pos) / speed) : null
+                    });
+                };
                 if (remoteSize > 0) {
                     console.log(`Resuming upload at ${(remoteSize / 1048576).toFixed(1)} MB (attempt ${attempt})`);
-                    await client.appendFrom(fs.createReadStream(out, { start: remoteSize }), part);
+                    await client.appendFrom(progressStream(out, remoteSize, onBytes), part);
                 } else {
-                    await client.uploadFrom(fs.createReadStream(out), part);
+                    await client.uploadFrom(progressStream(out, 0, onBytes), part);
                 }
             }
 
@@ -203,6 +447,17 @@ async function uploadFileResumable(job, out) {
     throw new Error('Upload failed after retries');
 }
 
+async function readLibrary(client) {
+    try {
+        const raw = await ftpReadText(client, LIBRARY_PATH);
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+    } catch (e) {
+        console.log(`No readable my-media.json yet (${e.message})`);
+        return [];
+    }
+}
+
 async function registerInLibrary(job, outSize) {
     const client = await connectFtp();
     try {
@@ -224,6 +479,8 @@ async function registerInLibrary(job, outSize) {
     }
 }
 
+/* ------------------------------------------------------------------ */
+
 async function main() {
     const url = (process.env.DISPATCH_URL || '').trim();
     if (!url) {
@@ -241,27 +498,40 @@ async function main() {
         show: (process.env.DISPATCH_SHOW || '').trim(),
         episode
     };
+    const reporter = new StatusReporter(job);
 
-    /* Already downloaded? */
-    let client = await connectFtp();
     try {
-        const library = await readLibrary(client);
-        const existing = library.find((it) => it && it.id === id);
-        if (existing && existing.url) {
-            console.log(`Already in library: ${existing.url}`);
-            return;
+        /* Already downloaded? */
+        const client = await connectFtp();
+        try {
+            const library = await readLibrary(client);
+            const existing = library.find((it) => it && it.id === id);
+            if (existing && existing.url) {
+                console.log(`Already in library: ${existing.url}`);
+                return;
+            }
+        } finally {
+            client.close();
         }
-    } finally {
-        client.close();
-    }
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
-    try {
-        const { out, outSize } = downloadAndTranscode(job, tmpDir);
-        await uploadFileResumable(job, out);
-        await registerInLibrary(job, outSize);
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
+        try {
+            reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
+            const { out, outSize } = await downloadAndTranscode(job, tmpDir, reporter);
+            await uploadFileResumable(job, out, reporter);
+            await registerInLibrary(job, outSize);
+        } finally {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+
+        reporter.set({ stage: 'done', progress: 100, eta_seconds: 0 });
+        await reporter.flush();
+    } catch (e) {
+        reporter.set({ stage: 'failed', message: String((e && e.message) || e).slice(0, 200), eta_seconds: null });
+        await reporter.flush();
+        throw e;
     } finally {
-        fs.rmSync(tmpDir, { recursive: true, force: true });
+        reporter.close();
     }
 }
 
