@@ -1,5 +1,7 @@
 name: Process TV download requests
 
+run-name: "tv-dl ${{ github.event.inputs.url || github.event.inputs.id }}"
+
 on:
   workflow_dispatch:
     inputs:

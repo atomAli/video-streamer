@@ -40,7 +40,10 @@ const STATUS_PATH = `${BASE}/download-status.json`;
 const MEDIA_BASE = (process.env.MEDIA_BASE_URL || 'https://dl.shik.app/tv/media').replace(/\/+$/, '');
 
 const ALLOWED_HOSTS = ['stream.farsicdn.co', 'ispanechannel.it.com'];
-const STATUS_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+const STATUS_MAX_AGE_MS = 10 * 60 * 1000;
+
+/* The child process currently running (curl / ffmpeg / yt-dlp), killed on cancel. */
+let currentChild = null;
 
 function md5(text) {
     return crypto.createHash('md5').update(text).digest('hex');
@@ -115,6 +118,7 @@ class StatusReporter {
         this.job = job;
         this.item = {
             id: job.id,
+            source: job.url,
             show: job.show,
             episode: job.episode,
             stage: 'queued',
@@ -148,15 +152,18 @@ class StatusReporter {
         this.writing = true;
         while (this.dirty) {
             this.dirty = false;
-            try {
-                await this.writeNow();
-            } catch (e) {
-                console.error('status update failed:', e.message);
-                if (this.client) {
-                    try { this.client.close(); } catch (err) { /* noop */ }
-                    this.client = null;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    await this.writeNow();
+                    break;
+                } catch (e) {
+                    console.error('status update failed:', e.message);
+                    if (this.client) {
+                        try { this.client.close(); } catch (err) { /* noop */ }
+                        this.client = null;
+                    }
+                    await new Promise((r) => setTimeout(r, 400 * attempt));
                 }
-                break;
             }
         }
         this.writing = false;
@@ -187,7 +194,7 @@ class StatusReporter {
             it && it.id && it.id !== this.job.id &&
             (!it.updated_at || (now - Date.parse(it.updated_at)) < STATUS_MAX_AGE_MS)
         );
-        if (this.item.stage !== 'done') { items.push(this.item); }
+        if (this.item.stage !== 'done' && this.item.stage !== 'cancelled') { items.push(this.item); }
 
         const out = { updated_at: new Date(now).toISOString(), items };
         const text = JSON.stringify(out, null, 2) + '\n';
@@ -231,8 +238,10 @@ function getRemoteSize(url) {
 function spawnAndWait(cmd, args, opts) {
     return new Promise((resolve, reject) => {
         const child = spawn(cmd, args, opts);
+        currentChild = child;
         child.on('error', reject);
         child.on('close', (code, signal) => {
+            if (currentChild === child) { currentChild = null; }
             if (code === 0) {
                 resolve();
             } else {
@@ -247,8 +256,10 @@ function spawnYtDlp(args, onLine) {
         let fellBack = false;
         const start = (cmd, fullArgs) => {
             const child = spawn(cmd, fullArgs, { stdio: ['ignore', 'pipe', 'inherit'] });
+            currentChild = child;
             let buf = '';
             child.on('error', (err) => {
+                if (currentChild === child) { currentChild = null; }
                 if (!fellBack && cmd === 'yt-dlp' && err && err.code === 'ENOENT') {
                     fellBack = true;
                     start('python3', ['-m', 'yt_dlp'].concat(args));
@@ -266,6 +277,7 @@ function spawnYtDlp(args, onLine) {
                 }
             });
             child.on('close', (code) => {
+                if (currentChild === child) { currentChild = null; }
                 if (fellBack && cmd === 'yt-dlp') { return; }
                 if (code === 0) {
                     resolve();
@@ -391,6 +403,7 @@ async function transcodeSource(src, out, reporter) {
     ];
 
     const child = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'inherit'] });
+    currentChild = child;
     let buf = '';
     let lastReport = 0;
     const started = Date.now();
@@ -419,6 +432,7 @@ async function transcodeSource(src, out, reporter) {
     await new Promise((resolve, reject) => {
         child.on('error', reject);
         child.on('close', (code) => {
+            if (currentChild === child) { currentChild = null; }
             if (code === 0) {
                 resolve();
             } else {
@@ -633,6 +647,29 @@ async function main() {
     };
     const reporter = new StatusReporter(job);
 
+    /* The TV app's "لغو" button cancels the workflow run -> the runner sends
+       SIGINT/SIGTERM here; stop the child process and clear the status item. */
+    let cancelling = false;
+    const onCancelSignal = (signal) => {
+        if (cancelling) { return; }
+        cancelling = true;
+        console.log(`Received ${signal}, cancelling...`);
+        try {
+            if (currentChild) { currentChild.kill('SIGKILL'); }
+        } catch (e) { /* noop */ }
+        reporter.set({ stage: 'cancelled', eta_seconds: null });
+        Promise.race([
+            reporter.flush(),
+            new Promise((r) => setTimeout(r, 4000))
+        ]).then(() => {
+            reporter.close();
+            process.exit(0);
+        });
+        setTimeout(() => process.exit(0), 6000);
+    };
+    process.on('SIGINT', () => onCancelSignal('SIGINT'));
+    process.on('SIGTERM', () => onCancelSignal('SIGTERM'));
+
     try {
         /* Already downloaded? */
         const client = await connectFtp();
@@ -660,8 +697,10 @@ async function main() {
         reporter.set({ stage: 'done', progress: 100, eta_seconds: 0 });
         await reporter.flush();
     } catch (e) {
-        reporter.set({ stage: 'failed', message: String((e && e.message) || e).slice(0, 200), eta_seconds: null });
-        await reporter.flush();
+        if (!cancelling) {
+            reporter.set({ stage: 'failed', message: String((e && e.message) || e).slice(0, 200), eta_seconds: null });
+            await reporter.flush();
+        }
         throw e;
     } finally {
         reporter.close();

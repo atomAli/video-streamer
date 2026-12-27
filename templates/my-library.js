@@ -15,6 +15,9 @@
     var lastLibraryRaw = null;
     var activeStatusCount = 0;
     var deletePending = {}; /* id -> time of delete request */
+    var activeStatusItems = [];
+    var statusFocus = -1;   /* >= 0: focus is on a download status cancel button */
+    var cancelledStatus = {}; /* id -> time of cancel request */
     var statusPollCount = 0;
     var statusTimer = null;
 
@@ -99,17 +102,27 @@
 
     function renderStatus(list) {
         if (!statusSection || !statusList) { return; }
+        var nowT = new Date().getTime();
         var active = [];
         for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].stage) { active.push(list[i]); }
+            var entry = list[i];
+            if (!entry || !entry.stage) { continue; }
+            if (entry.updated_at && (nowT - Date.parse(entry.updated_at)) > 600000) { continue; }
+            if (cancelledStatus[entry.id] && (nowT - cancelledStatus[entry.id]) < 600000) { continue; }
+            active.push(entry);
         }
+        activeStatusItems = active;
+        if (statusFocus >= active.length) { statusFocus = -1; }
+
         var prev = activeStatusCount;
         activeStatusCount = active.length;
 
         if (!active.length) {
+            statusFocus = -1;
             statusSection.classList.add('hidden');
             statusList.innerHTML = '';
             if (prev > 0) { loadLibrary(true); }
+            applyFocus();
             return;
         }
 
@@ -132,6 +145,18 @@
             stage.className = 'ns-dl-stage';
             stage.textContent = stageLabel(it.stage);
             head.appendChild(stage);
+
+            var cancel = document.createElement('button');
+            cancel.className = 'ns-dl danger' + (statusFocus === j ? ' focused' : '');
+            cancel.setAttribute('type', 'button');
+            cancel.textContent = cancelledStatus[it.id] ? 'در حال لغو' : 'لغو';
+            cancel.addEventListener('click', (function (idx) {
+                return function (e) {
+                    if (e && e.stopPropagation) { e.stopPropagation(); }
+                    requestCancelStatus(idx);
+                };
+            })(j));
+            head.appendChild(cancel);
             row.appendChild(head);
 
             var pct = Math.max(0, Math.min(100, Math.round(Number(it.progress) || 0)));
@@ -155,6 +180,75 @@
 
             statusList.appendChild(row);
         }
+    }
+
+    function applyStatusFocus() {
+        if (!statusList || !statusList.querySelectorAll) { return; }
+        var btns = statusList.querySelectorAll('.ns-dl');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].className = 'ns-dl danger' + (i === statusFocus ? ' focused' : '');
+        }
+    }
+
+    function requestCancelStatus(idx) {
+        var it = activeStatusItems[idx];
+        if (!it || !it.id) { return; }
+        if (cancelledStatus[it.id]) { return; }
+        var cfg = window.__CVP_TV_CONFIG__ || {};
+        if (!cfg.token || !cfg.repo || !cfg.workflow) { return; }
+
+        cancelledStatus[it.id] = new Date().getTime();
+        renderStatus(activeStatusItems.slice());
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', 'https://api.github.com/repos/' + cfg.repo +
+            '/actions/workflows/' + cfg.workflow + '/runs?per_page=30', true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.token);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        if ('timeout' in xhr) { xhr.timeout = 15000; }
+        xhr.onload = function () {
+            var runId = null;
+            if (xhr.status >= 200 && xhr.status < 300) {
+                var data = null;
+                try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+                var runs = (data && Array.isArray(data.workflow_runs)) ? data.workflow_runs : [];
+                var cands = [];
+                for (var i = 0; i < runs.length; i++) {
+                    var r = runs[i];
+                    if (!r) { continue; }
+                    if (r.status !== 'in_progress' && r.status !== 'queued') { continue; }
+                    cands.push(r);
+                }
+                var src = it.source || '';
+                for (var c = 0; c < cands.length && !runId; c++) {
+                    if (src && cands[c].display_title && cands[c].display_title.indexOf(src) !== -1) {
+                        runId = cands[c].id;
+                    }
+                }
+                if (!runId && cands.length === 1 && !src) { runId = cands[0].id; }
+            }
+            if (!runId) {
+                loadStatus();
+                return;
+            }
+            cancelRun(runId);
+        };
+        xhr.onerror = function () { delete cancelledStatus[it.id]; loadStatus(); };
+        xhr.send();
+    }
+
+    function cancelRun(runId) {
+        var cfg = window.__CVP_TV_CONFIG__ || {};
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://api.github.com/repos/' + cfg.repo +
+            '/actions/runs/' + runId + '/cancel', true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.token);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        if ('timeout' in xhr) { xhr.timeout = 15000; }
+        xhr.onload = function () { loadStatus(); };
+        xhr.onerror = function () { loadStatus(); };
+        xhr.send('{}');
     }
 
     function loadStatus() {
@@ -231,14 +325,14 @@
         var rows = libraryList.children;
         for (var i = 0; i < rows.length; i++) {
             var cls = 'ns-ep';
-            if (i === index && part === 'row') { cls += ' focused'; }
+            if (i === index && part === 'row' && statusFocus < 0) { cls += ' focused'; }
             if (!items[i].url) { cls += ' disabled'; }
             rows[i].className = cls;
 
             var btn = rows[i].querySelector ? rows[i].querySelector('.ns-dl') : null;
             if (btn) {
                 var bcls = 'ns-dl danger';
-                if (i === index && part === 'del') { bcls += ' focused'; }
+                if (i === index && part === 'del' && statusFocus < 0) { bcls += ' focused'; }
                 btn.className = bcls;
                 btn.textContent = isDeleting(items[i]) ? 'در حال حذف' : 'حذف';
             }
@@ -342,9 +436,46 @@
 
         if (state === 'library') {
             var n = items.length;
+            var ns = activeStatusItems.length;
+
+            if (statusFocus >= 0) {
+                if (k === 38) {
+                    if (statusFocus > 0) {
+                        statusFocus--;
+                        applyStatusFocus();
+                    } else {
+                        statusFocus = -1;
+                        applyStatusFocus();
+                        applyFocus();
+                    }
+                } else if (k === 40) {
+                    if (statusFocus < ns - 1) {
+                        statusFocus++;
+                        applyStatusFocus();
+                    } else {
+                        statusFocus = -1;
+                        applyStatusFocus();
+                        applyFocus();
+                    }
+                } else if (isEnter) {
+                    requestCancelStatus(statusFocus);
+                }
+                if (isBack) { e.preventDefault(); goMenu(); }
+                if (k >= 37 && k <= 40) { e.preventDefault(); }
+                return;
+            }
+
             if (n > 0) {
                 if (k === 38) {
-                    if (index > 0) { index--; part = 'row'; applyFocus(); }
+                    if (index > 0) {
+                        index--;
+                        part = 'row';
+                        applyFocus();
+                    } else if (ns > 0) {
+                        statusFocus = ns - 1;
+                        applyFocus();
+                        applyStatusFocus();
+                    }
                 } else if (k === 40) {
                     if (index < n - 1) { index++; part = 'row'; applyFocus(); }
                 } else if (k === 39) {
@@ -364,6 +495,9 @@
                         playItem(index);
                     }
                 }
+            } else if (ns > 0 && k === 38) {
+                statusFocus = ns - 1;
+                applyStatusFocus();
             }
             if (isBack) { e.preventDefault(); goMenu(); }
             if (k >= 37 && k <= 40) { e.preventDefault(); }
