@@ -1,0 +1,22 @@
+name: Debug yt-dlp clients (temporary)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install yt-dlp
+        run: sudo curl -fsSL -o /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp && sudo chmod a+rx /usr/local/bin/yt-dlp
+      - name: Probe clients
+        run: |
+          yt-dlp --version
+          URL="https://www.youtube.com/watch?v=8mgAknz_fIM"
+          for c in "android,android_vr,ios" "ios" "android_vr" "tv" "web_safari" "web_embedded" "mweb" "tv_embedded" "web" "android_vr,web_safari"; do
+            printf "=== client %s ===\n" "$c"
+            timeout 60 yt-dlp --skip-download --no-warnings --no-playlist --extractor-args "youtube:player_client=$c" --print "%(format_id)s | %(height)s | %(title).40s" -f "b[height<=480][ext=mp4]/b/bv*[height<=480]+ba" "$URL" 2>&1 | tail -3
+          done
+          printf "=== default ===\n"
+          timeout 60 yt-dlp --skip-download --no-warnings --no-playlist --print "%(format_id)s | %(height)s | %(title).40s" -f "b[height<=480][ext=mp4]/b/bv*[height<=480]+ba" "$URL" 2>&1 | tail -3
