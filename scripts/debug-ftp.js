@@ -34,13 +34,39 @@ async function step(name, fn, timeoutMs) {
 }
 
 (async () => {
-    await step('probe sizes', async (c) => {
+    const phpFile = path.join(DIST, 'api', 'download.php');
+    console.log('local download.php:', fs.existsSync(phpFile) ? fs.statSync(phpFile).size : 'missing');
+
+    await step('big 200k via Readable -> /public_html/tv/api/big.bin', async (c) => {
+        await c.ensureDir('/public_html/tv/api');
+        await c.uploadFrom(Readable.from([Buffer.alloc(200 * 1024, 'x')]), '/public_html/tv/api/big.bin');
+        return 'size=' + await c.size('/public_html/tv/api/big.bin');
+    }, 25000);
+
+    await step('50 bytes -> /tv/api/new1.txt', async (c) => {
+        await c.uploadFrom(Readable.from(['x'.repeat(50)]), '/tv/api/new1.txt');
+        return 'size=' + await c.size('/tv/api/new1.txt');
+    }, 15000);
+
+    await step('4207 bytes via Readable -> /tv/api/new2.txt', async (c) => {
+        await c.uploadFrom(Readable.from([Buffer.alloc(4207, 'y')]), '/tv/api/new2.txt');
+        return 'size=' + await c.size('/tv/api/new2.txt');
+    }, 15000);
+
+    await step('4207 fs stream -> /public_html/tv/api/test.php', async (c) => {
+        await c.uploadFrom(fs.createReadStream(phpFile), '/public_html/tv/api/test.php');
+        return 'size=' + await c.size('/public_html/tv/api/test.php');
+    }, 15000);
+
+    await step('4207 fs stream -> /tv/api/test.php', async (c) => {
+        await c.uploadFrom(fs.createReadStream(phpFile), '/tv/api/test.php');
+        return 'size=' + await c.size('/tv/api/test.php');
+    }, 15000);
+
+    await step('sizes', async (c) => {
         const paths = [
-            '/tv/index.html', '/tv/api/download.php', '/tv/ftp-debug-root.txt',
-            '/public_html/tv/index.html', '/public_html/index.html',
-            '/domains/dl.shik.app/public_html/index.html',
-            '/domains/dl.shik.app/public_html/tv/index.html',
-            '/htdocs/tv/index.html', '/www/tv/index.html'
+            '/tv/api/new1.txt', '/tv/api/new2.txt', '/tv/api/test.php', '/tv/api/download.php',
+            '/public_html/tv/api/big.bin', '/public_html/tv/api/test.php'
         ];
         const out = [];
         for (const p of paths) {
@@ -49,33 +75,4 @@ async function step(name, fn, timeoutMs) {
         }
         return '\n' + out.join('\n');
     });
-
-    await step('probe dirs', async (c) => {
-        const dirs = ['/', '/public_html', '/public_html/tv', '/domains', '/domains/dl.shik.app', '/domains/dl.shik.app/public_html'];
-        const out = [];
-        for (const d of dirs) {
-            try { await c.cd(d); out.push(d + ' OK pwd=' + await c.pwd()); }
-            catch (e) { out.push(d + ' ERR ' + e.message.slice(0, 50)); }
-        }
-        return '\n' + out.join('\n');
-    });
-
-    await step('sync-sim first file', async (c) => {
-        const local = path.join(DIST, 'api', 'download.php');
-        console.log('local exists:', fs.existsSync(local), fs.existsSync(local) ? fs.statSync(local).size : '');
-        const t0 = Date.now();
-        await c.ensureDir('/tv/api');
-        console.log('ensureDir(/tv/api) took', Date.now() - t0, 'ms');
-        await c.uploadFrom(fs.createReadStream(local), '/tv/api/download.php');
-        return 'uploaded ' + fs.statSync(local).size + ' bytes';
-    }, 20000);
-
-    await step('upload /public_html/tv/api/ftp-debug2.txt', async (c) => {
-        await c.ensureDir('/public_html/tv/api');
-        await c.uploadFrom(Readable.from(['hello2 ' + new Date().toISOString() + '\n']), '/public_html/tv/api/ftp-debug2.txt');
-        return 'uploaded';
-    });
-
-    await step('upload /ftp-root-debug.txt', (c) =>
-        c.uploadFrom(Readable.from(['hello-root ' + new Date().toISOString() + '\n']), '/ftp-root-debug.txt'));
 })();
