@@ -47,16 +47,17 @@ jobs:
           sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg
           sudo curl -fsSL -o /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp && sudo chmod a+rx /usr/local/bin/yt-dlp
 
-      - name: Check ffmpeg and yt-dlp (macOS)
+      - name: Prepare macOS tools
         if: runner.os == 'macOS' && github.event.inputs.action != 'delete'
         run: |
-          test -x /opt/homebrew/bin/ffmpeg || (echo "ffmpeg missing at /opt/homebrew/bin/ffmpeg" && exit 1)
-          test -x /opt/homebrew/bin/yt-dlp || (curl -fsSL -o /opt/homebrew/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos && chmod +x /opt/homebrew/bin/yt-dlp)
-          /opt/homebrew/bin/yt-dlp --version
+          echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.tv-runner/venv/bin" >> "$GITHUB_PATH"
+          test -x "$HOME/.tv-runner/venv/bin/yt-dlp" || { echo "yt-dlp venv missing"; exit 1; }
+          curl -sS -m 5 http://127.0.0.1:4416/ping || launchctl kickstart -k "gui/$(id -u)/com.tv.bgutil" || true
+          curl -sS -m 5 http://127.0.0.1:4416/ping
 
       - name: Download, transcode and upload the episode
         env:
-          PATH: /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}

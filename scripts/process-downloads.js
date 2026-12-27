@@ -285,13 +285,19 @@ async function downloadYoutubeSource(job, src, reporter) {
     reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
 
     const args = [
-        '--no-playlist', '--no-warnings', '--newline', '--no-part',
-        '--extractor-args', 'youtube:player_client=android,android_vr,ios',
-        '-f', 'bv*[height<=480][ext=mp4]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480][ext=mp4]/b[ext=mp4]/b',
+        '--no-playlist', '--no-warnings', '--newline',
+        /* mweb + the bgutil POT provider plugin handles YouTube's bot/PO-token checks */
+        '--extractor-args', 'youtube:player_client=mweb',
+        '-f', 'bv*[height<=480]+ba/b[height<=480]/b',
         '--merge-output-format', 'mp4',
         '-o', src,
         watchUrl
     ];
+    /* yt-dlp needs a JS runtime (node) to solve YouTube's n challenge */
+    const nodeBin = process.env.YTDLP_NODE || '/opt/homebrew/bin/node';
+    if (fs.existsSync(nodeBin)) {
+        args.unshift('--js-runtimes', 'node:' + nodeBin);
+    }
     await spawnYtDlp(args, (line) => {
         const m = line.match(/^\[download\]\s+(\d+(?:\.\d+)?)%/);
         if (!m) { return; }
