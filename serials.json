@@ -12178,6 +12178,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/mokaab-show",
     "episodes": [
       {
+        "title": "Mokaab Part 2",
+        "url": "https://ispanechannel.it.com/episode/mokaab-part-2",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/mokaab/Mokaab-E02.mp4"
+        ]
+      },
+      {
         "title": "Mokaab Part 1",
         "url": "https://ispanechannel.it.com/episode/mokaab-part-1",
         "streams": [
