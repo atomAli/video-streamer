@@ -20,6 +20,14 @@
     var cancelledStatus = {}; /* id -> time of cancel request */
     var CANCELLED_KEY = 'tv_cancelled_status';
 
+    /* The test stream that the old TV browser can play (moved here from the menu) */
+    var TEST_ITEM = {
+        episode: 'تست - The Ark S01E01',
+        show: 'پخش آزمایشی',
+        url: 'https://150.uptv.ir/uptv/serial2/The%20Ark/s1/The.Ark.S01.E01.720p.Sub_UPTV.co.mp4',
+        test: true
+    };
+
     function loadCancelledStatus() {
         try {
             var raw = window.localStorage.getItem(CANCELLED_KEY);
@@ -557,7 +565,7 @@
                 try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
             }
             var raw = JSON.stringify(data || []);
-            items = Array.isArray(data) ? data : [];
+            items = [TEST_ITEM].concat(Array.isArray(data) ? data : []);
             if (silent && raw === lastLibraryRaw) { return; }
             lastLibraryRaw = raw;
             if (index >= items.length) { index = Math.max(0, items.length - 1); }
@@ -571,7 +579,7 @@
         };
         xhr.onerror = function () {
             if (silent) { return; }
-            items = [];
+            items = [TEST_ITEM];
             renderLibrary();
             showView('library');
         };
