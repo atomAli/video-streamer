@@ -44,13 +44,13 @@ jobs:
         run: npm ci --cache .npm-cache --no-audit --no-fund
 
       - name: Install ffmpeg and yt-dlp (Linux)
-        if: runner.os == 'Linux' && github.event.inputs.action != 'delete'
+        if: runner.os == 'Linux' && github.event.inputs.action != 'delete' && github.event.inputs.action != 'follow' && github.event.inputs.action != 'unfollow'
         run: |
           sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg
           sudo curl -fsSL -o /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp && sudo chmod a+rx /usr/local/bin/yt-dlp
 
       - name: Prepare macOS tools
-        if: runner.os == 'macOS' && github.event.inputs.action != 'delete'
+        if: runner.os == 'macOS' && github.event.inputs.action != 'delete' && github.event.inputs.action != 'follow' && github.event.inputs.action != 'unfollow'
         run: |
           echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
           echo "$HOME/.tv-runner/venv/bin" >> "$GITHUB_PATH"

@@ -34,6 +34,7 @@ const path = require('path');
 const BASE = '/public_html/tv';
 const MEDIA_DIR = `${BASE}/media`;
 const LIBRARY_PATH = `${BASE}/my-media.json`;
+const FOLLOWS_PATH = `${BASE}/follows.json`;
 const STATUS_PATH = `${BASE}/download-status.json`;
 
 /* Public URL of the media files (keep in sync with MEDIA_BASE in templates/new-series.js) */
@@ -44,6 +45,9 @@ const STATUS_MAX_AGE_MS = 10 * 60 * 1000;
 
 /* The child process currently running (curl / ffmpeg / yt-dlp), killed on cancel. */
 let currentChild = null;
+/* The StatusReporter of the running job, so a cancel signal can clear its status. */
+let activeReporter = null;
+let cancelling = false;
 
 function md5(text) {
     return crypto.createHash('md5').update(text).digest('hex');
@@ -573,7 +577,7 @@ async function registerInLibrary(job, outSize) {
     const client = await connectFtp();
     try {
         const library = (await readLibrary(client)).filter((it) => it && it.id !== job.id);
-        library.unshift({
+        const entry = {
             id: job.id,
             source: job.url,
             url: `${MEDIA_BASE}/${job.id}.mp4`,
@@ -581,7 +585,9 @@ async function registerInLibrary(job, outSize) {
             episode: job.episode,
             size_bytes: outSize,
             added_at: new Date().toISOString()
-        });
+        };
+        if (job.auto) { entry.auto = true; }
+        library.unshift(entry);
         await ftpWriteText(client, LIBRARY_PATH, JSON.stringify(library, null, 2) + '\n');
         console.log(`Updated ${LIBRARY_PATH}: ${library.length} items`);
         console.log(`Added to library: ${MEDIA_BASE}/${job.id}.mp4`);
@@ -617,9 +623,256 @@ async function deleteMedia(id) {
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* Followed series (follows.json on the host)                          */
+/* ------------------------------------------------------------------ */
+
+function normUrl(u) {
+    return String(u || '').trim().replace(/\/+$/, '');
+}
+
+function readNewSeriesShows() {
+    const file = path.join(__dirname, '..', 'new-series.json');
+    const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    if (Array.isArray(raw)) { return raw; }
+    return (raw && Array.isArray(raw.shows)) ? raw.shows : [];
+}
+
+async function readFollows(client) {
+    try {
+        const raw = await ftpReadText(client, FOLLOWS_PATH);
+        const data = JSON.parse(raw);
+        return (data && Array.isArray(data.shows)) ? data.shows : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+async function writeFollows(client, shows) {
+    const doc = { updated_at: new Date().toISOString(), shows };
+    await ftpWriteText(client, FOLLOWS_PATH, JSON.stringify(doc, null, 2) + '\n');
+    console.log(`Updated ${FOLLOWS_PATH}: ${shows.length} followed shows`);
+}
+
+function pickEpisodeStream(ep) {
+    const streams = (ep && Array.isArray(ep.streams)) ? ep.streams : [];
+    for (let i = 0; i < streams.length; i++) {
+        if (/\.mp4(\?.*)?$/i.test(streams[i]) || /youtube\.com\/|youtu\.be\//i.test(streams[i])) {
+            return streams[i];
+        }
+    }
+    return streams[0] || '';
+}
+
+async function followShow(showTitle, showUrl) {
+    const shows = readNewSeriesShows();
+    const key = normUrl(showUrl);
+    let show = shows.find((s) => normUrl(s.url) === key);
+    if (!show && showTitle) { show = shows.find((s) => s.title === showTitle); }
+    if (!show) {
+        throw new Error(`Show not found in new-series.json: ${showTitle} ${showUrl}`);
+    }
+    const episodes = Array.isArray(show.episodes) ? show.episodes : [];
+
+    const client = await connectFtp();
+    try {
+        const follows = await readFollows(client);
+        const existing = follows.find((f) => f && normUrl(f.url) === normUrl(show.url));
+        if (!existing) {
+            /* Baseline: everything except the newest episode; the newest one is
+               auto-downloaded on the next run and later new ones after that. */
+            const seen = {};
+            for (let i = 1; i < episodes.length; i++) {
+                if (episodes[i] && episodes[i].url) { seen[episodes[i].url] = 1; }
+            }
+            follows.push({
+                title: show.title,
+                url: normUrl(show.url),
+                followed_at: new Date().toISOString(),
+                seen,
+                attempts: {}
+            });
+            console.log(`Following "${show.title}" (${episodes.length} episodes, baseline ${Math.max(0, episodes.length - 1)})`);
+        }
+        await writeFollows(client, follows);
+    } finally {
+        client.close();
+    }
+}
+
+async function unfollowShow(showTitle, showUrl) {
+    const key = normUrl(showUrl);
+    if (!key && !showTitle) { return; }
+    const client = await connectFtp();
+    try {
+        const follows = await readFollows(client);
+        const remaining = follows.filter((f) => {
+            if (!f) { return false; }
+            if (key && normUrl(f.url) === key) { return false; }
+            if (!key && showTitle && f.title === showTitle) { return false; }
+            return true;
+        });
+        console.log(`Unfollowing "${showTitle || showUrl}"`);
+        await writeFollows(client, remaining);
+    } finally {
+        client.close();
+    }
+}
+
+/* One download/transcode/upload job with its own status item. */
+async function runDownloadJob(job) {
+    const reporter = new StatusReporter(job);
+    activeReporter = reporter;
+    try {
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
+        try {
+            reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
+            const { out, outSize } = await downloadAndTranscode(job, tmpDir, reporter);
+            await uploadFileResumable(job, out, reporter);
+            await registerInLibrary(job, outSize);
+        } finally {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+        reporter.set({ stage: 'done', progress: 100, eta_seconds: 0 });
+        await reporter.flush();
+    } catch (e) {
+        if (!cancelling) {
+            reporter.set({ stage: 'failed', message: String((e && e.message) || e).slice(0, 200), eta_seconds: null });
+            await reporter.flush();
+        }
+        throw e;
+    } finally {
+        reporter.close();
+        if (activeReporter === reporter) { activeReporter = null; }
+    }
+}
+
+async function autoDownload() {
+    const shows = readNewSeriesShows();
+    const c0 = await connectFtp();
+    let follows;
+    try {
+        follows = await readFollows(c0);
+    } finally {
+        c0.close();
+    }
+    if (!follows.length) {
+        console.log('No followed shows.');
+        return;
+    }
+    console.log(`Followed shows: ${follows.length}`);
+
+    for (const follow of follows) {
+        if (!follow) { continue; }
+        const show = shows.find((s) => normUrl(s.url) === normUrl(follow.url)) ||
+            shows.find((s) => s.title === follow.title);
+        if (!show) {
+            console.log(`Show not in current list: ${follow.title}`);
+            continue;
+        }
+        const episodes = Array.isArray(show.episodes) ? show.episodes : [];
+        if (!follow.seen || typeof follow.seen !== 'object') { follow.seen = {}; }
+        if (!follow.attempts || typeof follow.attempts !== 'object') { follow.attempts = {}; }
+
+        let changed = false;
+        for (const ep of episodes) {
+            if (!ep || !ep.url) { continue; }
+            if (follow.seen[ep.url]) { continue; }
+
+            const stream = pickEpisodeStream(ep);
+            if (!stream || !isAllowedUrl(stream)) {
+                follow.seen[ep.url] = 1;
+                changed = true;
+                continue;
+            }
+
+            /* already in the library (manual download or earlier auto run)? */
+            const libClient = await connectFtp();
+            let inLibrary = false;
+            try {
+                const library = await readLibrary(libClient);
+                inLibrary = library.some((it) => it && it.source === stream);
+            } finally {
+                libClient.close();
+            }
+            if (inLibrary) {
+                follow.seen[ep.url] = 1;
+                changed = true;
+                continue;
+            }
+
+            const attempts = parseInt(follow.attempts[ep.url] || '0', 10) || 0;
+            if (attempts >= 3) {
+                console.log(`Giving up on ${ep.url} after ${attempts} attempts`);
+                follow.seen[ep.url] = 1;
+                changed = true;
+                continue;
+            }
+
+            const job = {
+                id: md5(stream),
+                url: stream,
+                show: show.title,
+                episode: ep.title || '',
+                auto: true
+            };
+            console.log(`Auto-downloading ${show.title} - ${job.episode}`);
+            try {
+                await runDownloadJob(job);
+                follow.seen[ep.url] = 1;
+                delete follow.attempts[ep.url];
+                changed = true;
+            } catch (e) {
+                follow.attempts[ep.url] = attempts + 1;
+                console.error(`Auto-download failed for ${ep.url}: ${e.message}`);
+                changed = true;
+            }
+
+            /* persist progress after each episode */
+            const c = await connectFtp();
+            try { await writeFollows(c, follows); } finally { c.close(); }
+        }
+
+        if (changed) {
+            const c = await connectFtp();
+            try { await writeFollows(c, follows); } finally { c.close(); }
+        }
+    }
+}
+
+function installCancelSignalHandlers() {
+    const onCancelSignal = (signal) => {
+        if (cancelling) { return; }
+        cancelling = true;
+        console.log(`Received ${signal}, cancelling...`);
+        try {
+            if (currentChild) { currentChild.kill('SIGKILL'); }
+        } catch (e) { /* noop */ }
+        const rep = activeReporter;
+        const finish = () => {
+            if (rep) { try { rep.close(); } catch (e) { /* noop */ } }
+            process.exit(0);
+        };
+        if (rep) {
+            rep.set({ stage: 'cancelled', eta_seconds: null });
+            Promise.race([
+                rep.flush(),
+                new Promise((r) => setTimeout(r, 4000))
+            ]).then(finish);
+            setTimeout(finish, 6000);
+        } else {
+            setTimeout(finish, 300);
+        }
+    };
+    process.on('SIGINT', () => onCancelSignal('SIGINT'));
+    process.on('SIGTERM', () => onCancelSignal('SIGTERM'));
+}
+
 async function main() {
     const action = (process.env.DISPATCH_ACTION || 'download').trim().toLowerCase();
     const url = (process.env.DISPATCH_URL || '').trim();
+
+    installCancelSignalHandlers();
 
     if (action === 'delete') {
         const id = (process.env.DISPATCH_ID || '').trim() || (url ? md5(url) : '');
@@ -627,6 +880,18 @@ async function main() {
             throw new Error('delete needs a valid id');
         }
         await deleteMedia(id);
+        return;
+    }
+    if (action === 'follow') {
+        await followShow((process.env.DISPATCH_SHOW || '').trim(), url);
+        return;
+    }
+    if (action === 'unfollow') {
+        await unfollowShow((process.env.DISPATCH_SHOW || '').trim(), url);
+        return;
+    }
+    if (action === 'auto') {
+        await autoDownload();
         return;
     }
 
@@ -645,66 +910,21 @@ async function main() {
         show: (process.env.DISPATCH_SHOW || '').trim(),
         episode
     };
-    const reporter = new StatusReporter(job);
 
-    /* The TV app's "لغو" button cancels the workflow run -> the runner sends
-       SIGINT/SIGTERM here; stop the child process and clear the status item. */
-    let cancelling = false;
-    const onCancelSignal = (signal) => {
-        if (cancelling) { return; }
-        cancelling = true;
-        console.log(`Received ${signal}, cancelling...`);
-        try {
-            if (currentChild) { currentChild.kill('SIGKILL'); }
-        } catch (e) { /* noop */ }
-        reporter.set({ stage: 'cancelled', eta_seconds: null });
-        Promise.race([
-            reporter.flush(),
-            new Promise((r) => setTimeout(r, 4000))
-        ]).then(() => {
-            reporter.close();
-            process.exit(0);
-        });
-        setTimeout(() => process.exit(0), 6000);
-    };
-    process.on('SIGINT', () => onCancelSignal('SIGINT'));
-    process.on('SIGTERM', () => onCancelSignal('SIGTERM'));
-
+    /* Already downloaded? */
+    const client = await connectFtp();
     try {
-        /* Already downloaded? */
-        const client = await connectFtp();
-        try {
-            const library = await readLibrary(client);
-            const existing = library.find((it) => it && it.id === id);
-            if (existing && existing.url) {
-                console.log(`Already in library: ${existing.url}`);
-                return;
-            }
-        } finally {
-            client.close();
+        const library = await readLibrary(client);
+        const existing = library.find((it) => it && it.id === id);
+        if (existing && existing.url) {
+            console.log(`Already in library: ${existing.url}`);
+            return;
         }
-
-        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-dl-'));
-        try {
-            reporter.set({ stage: 'downloading', progress: 0, eta_seconds: null });
-            const { out, outSize } = await downloadAndTranscode(job, tmpDir, reporter);
-            await uploadFileResumable(job, out, reporter);
-            await registerInLibrary(job, outSize);
-        } finally {
-            fs.rmSync(tmpDir, { recursive: true, force: true });
-        }
-
-        reporter.set({ stage: 'done', progress: 100, eta_seconds: 0 });
-        await reporter.flush();
-    } catch (e) {
-        if (!cancelling) {
-            reporter.set({ stage: 'failed', message: String((e && e.message) || e).slice(0, 200), eta_seconds: null });
-            await reporter.flush();
-        }
-        throw e;
     } finally {
-        reporter.close();
+        client.close();
     }
+
+    await runDownloadJob(job);
 }
 
 main().catch((e) => {

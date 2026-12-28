@@ -12,6 +12,9 @@
 
     var shows = [];
     var library = [];
+    var follows = [];
+    var followBusy = false;
+    var followBtn = null;
     var currentShow = null;
     var state = 'boot';
     var showIndex = 0;
@@ -185,6 +188,93 @@
         el.classList.remove('hidden');
     }
 
+    function normUrl(u) {
+        return String(u || '').replace(/\/+$/, '');
+    }
+
+    function isFollowed(show) {
+        if (!show) { return false; }
+        var key = normUrl(show.url);
+        for (var i = 0; i < follows.length; i++) {
+            if (follows[i] && normUrl(follows[i].url) === key) { return true; }
+        }
+        return false;
+    }
+
+    function loadFollows() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '../follows.json?_=' + (new Date().getTime()), true);
+        xhr.onload = function () {
+            if (xhr.status < 200 || xhr.status >= 300) { return; }
+            var data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+            var list = (data && Array.isArray(data.shows)) ? data.shows : [];
+            follows = list;
+            updateFollowButton();
+        };
+        xhr.onerror = function () { /* no follows yet */ };
+        xhr.send();
+    }
+
+    function updateFollowButton() {
+        if (!followBtn) { return; }
+        if (!currentShow) {
+            followBtn.className = 'ns-follow';
+            return;
+        }
+        var followed = isFollowed(currentShow);
+        var cls = 'ns-follow';
+        if (followed) { cls += ' done'; }
+        if (epPart === 'follow') { cls += ' focused'; }
+        followBtn.className = cls;
+        followBtn.textContent = followBusy ? 'در حال انجام...' : (followed ? 'دنبال شده' : 'دنبال کردن');
+    }
+
+    function toggleFollow() {
+        if (!currentShow || followBusy) { return; }
+        var cfg = window.__CVP_TV_CONFIG__ || {};
+        if (!cfg.token || !cfg.repo || !cfg.workflow) { return; }
+        var show = currentShow;
+        var following = isFollowed(show);
+        followBusy = true;
+        updateFollowButton();
+
+        var apiUrl = 'https://api.github.com/repos/' + cfg.repo +
+            '/actions/workflows/' + cfg.workflow + '/dispatches';
+        var body = JSON.stringify({
+            ref: cfg.ref || 'main',
+            inputs: {
+                action: following ? 'unfollow' : 'follow',
+                url: show.url || '',
+                show: show.title || '',
+                episode: ''
+            }
+        });
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', apiUrl, true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + cfg.token);
+        xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        if ('timeout' in xhr) { xhr.timeout = 20000; }
+        xhr.onload = function () {
+            followBusy = false;
+            if (xhr.status >= 200 && xhr.status < 300) {
+                if (following) {
+                    follows = follows.filter(function (f) { return !f || normUrl(f.url) !== normUrl(show.url); });
+                } else if (!isFollowed(show)) {
+                    follows.push({ title: show.title, url: normUrl(show.url) });
+                }
+            }
+            updateFollowButton();
+        };
+        xhr.onerror = function () { followBusy = false; updateFollowButton(); };
+        if ('ontimeout' in xhr) {
+            xhr.ontimeout = function () { followBusy = false; updateFollowButton(); };
+        }
+        xhr.send(body);
+    }
+
     function renderShows() {
         showsGrid.innerHTML = '';
         showsCount.textContent = shows.length ? (shows.length + ' سریال') : '';
@@ -333,7 +423,7 @@
 
     function applyEpFocus() {
         var eps = (currentShow && currentShow.episodes) ? currentShow.episodes : [];
-        if (!eps.length) { return; }
+        if (!eps.length) { updateFollowButton(); return; }
         var items = episodesList.children;
         for (var i = 0; i < items.length; i++) {
             var cls = 'ns-ep';
@@ -352,6 +442,7 @@
             }
         }
         ensureVisible(episodesList, items[epIndex]);
+        updateFollowButton();
     }
 
     function fixEpPart() {
@@ -449,6 +540,7 @@
         var map = {
             'btn-shows-back': goMenu,
             'btn-eps-back': exitEpisodes,
+            'btn-follow': function () { toggleFollow(); },
             'btn-exit': exitPlayer,
             'btn-play': togglePlay,
             'btn-rew': function () { VideoPlayer.seekBackward(); VideoPlayer.showControls(); },
@@ -486,9 +578,23 @@
             if (k >= 37 && k <= 40) { e.preventDefault(); }
         } else if (state === 'episodes') {
             var m = (currentShow && currentShow.episodes) ? currentShow.episodes.length : 0;
-            if (m > 0) {
+            if (epPart === 'follow') {
+                if (k === 40 || k === 37) {
+                    epPart = 'row';
+                    applyEpFocus();
+                } else if (isEnter) {
+                    toggleFollow();
+                }
+            } else if (m > 0) {
                 if (k === 38) {
-                    if (epIndex > 0) { epIndex--; fixEpPart(); applyEpFocus(); }
+                    if (epIndex > 0) {
+                        epIndex--;
+                        fixEpPart();
+                        applyEpFocus();
+                    } else if (epPart === 'row') {
+                        epPart = 'follow';
+                        applyEpFocus();
+                    }
                 } else if (k === 40) {
                     if (epIndex < m - 1) { epIndex++; fixEpPart(); applyEpFocus(); }
                 } else if (k === 39) {
@@ -552,6 +658,7 @@
         episodesTitle = $('episodes-title');
         episodesCount = $('episodes-count');
         playerView = $('player-view');
+        followBtn = $('btn-follow');
 
         document.title = 'سریال های جدید';
 
@@ -573,6 +680,7 @@
         formatUpdatedAt();
         showView('shows');
         loadLibrary();
+        loadFollows();
     }
 
     if (typeof document.addEventListener === 'function') {

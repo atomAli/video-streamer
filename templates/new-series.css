@@ -94,6 +94,46 @@
     color: #6b7a94;
 }
 
+.ns-follow {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    margin-left: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #e6eefc;
+    background: #16202f;
+    border: 1px solid #2a3a55;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+}
+
+.ns-follow:hover,
+.ns-follow.focused {
+    background: #12314a;
+    border-color: #00b4ff;
+    color: #ffffff;
+}
+
+.ns-follow.done {
+    color: #7fe0a0;
+    border-color: #245a3a;
+}
+
+.ns-auto {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    margin-left: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: #7fe0a0;
+    border: 1px solid #245a3a;
+    border-radius: 4px;
+}
+
 .ns-grid {
     position: relative;
     -webkit-box-flex: 1;

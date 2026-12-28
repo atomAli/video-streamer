@@ -332,6 +332,13 @@
                 tag.textContent = meta.join(' · ');
                 row.appendChild(tag);
 
+                if (item.auto) {
+                    var autoTag = document.createElement('span');
+                    autoTag.className = 'ns-auto';
+                    autoTag.textContent = 'دانلود خودکار';
+                    row.appendChild(autoTag);
+                }
+
                 if (item.id || item.source) {
                     var del = document.createElement('button');
                     del.className = 'ns-dl danger' + (part === 'del' && idx === index ? ' focused' : '');
