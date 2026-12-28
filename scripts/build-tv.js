@@ -28,6 +28,7 @@ const DIST = path.join(ROOT, 'dist', 'tv');
 
 const SERIAL_TOKEN = '__CVP_SERIALS_INLINE_DATA__';
 const NEW_SERIES_TOKEN = '__CVP_NEW_SERIES_INLINE_DATA__';
+const NEW_SERIES_UPDATED_TOKEN = '__CVP_NEW_SERIES_UPDATED_AT_DATA__';
 const FILM_TOKEN = '__CVP_FILMS_INLINE_DATA__';
 const DISPATCH_TOKEN = '__CVP_TV_DISPATCH_TOKEN__';
 
@@ -68,8 +69,15 @@ function writeTemplate(rel, templateRel) {
 
 function main() {
     const serials = readJson('serials.json');
-    const newSeries = readJson('new-series.json');
+    const newSeriesRaw = readJson('new-series.json');
     const movies = readJson('movies.json');
+
+    /* new-series.json is {updated_at, shows:[...]} (older files were a plain array) */
+    const newSeries = Array.isArray(newSeriesRaw)
+        ? newSeriesRaw
+        : (newSeriesRaw && Array.isArray(newSeriesRaw.shows) ? newSeriesRaw.shows : []);
+    const newSeriesUpdatedAt = (!Array.isArray(newSeriesRaw) && newSeriesRaw && newSeriesRaw.updated_at)
+        ? newSeriesRaw.updated_at : '';
 
     const serialShows = Object.keys(serials).length;
     const serialEps = Object.values(serials).reduce(
@@ -104,8 +112,12 @@ function main() {
 
     // Pages (inline data)
     write('serial/index.html', fillTemplate('serial_index.html', SERIAL_TOKEN, forInline(serials)));
-    write('new-series/index.html',
-        fillTemplate('new_series_index.html', NEW_SERIES_TOKEN, forInline(newSeries)));
+    let newSeriesHtml = fillTemplate('new_series_index.html', NEW_SERIES_TOKEN, forInline(newSeries));
+    if (!newSeriesHtml.includes(NEW_SERIES_UPDATED_TOKEN)) {
+        throw new Error(`Template new_series_index.html is missing token ${NEW_SERIES_UPDATED_TOKEN}`);
+    }
+    newSeriesHtml = newSeriesHtml.replace(NEW_SERIES_UPDATED_TOKEN, JSON.stringify(newSeriesUpdatedAt));
+    write('new-series/index.html', newSeriesHtml);
     writeTemplate('my-library/index.html', 'my_library_index.html');
     write('film/index.html', fillTemplate('film_index.html', FILM_TOKEN, forInline(movies)));
 

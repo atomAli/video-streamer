@@ -85,6 +85,15 @@
     color: #6b7a94;
 }
 
+.ns-updated {
+    -webkit-box-flex: 0;
+    -webkit-flex: none;
+    flex: none;
+    padding-top: 10px;
+    font-size: 13px;
+    color: #6b7a94;
+}
+
 .ns-grid {
     position: relative;
     -webkit-box-flex: 1;

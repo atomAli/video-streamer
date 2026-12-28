@@ -16,6 +16,7 @@ section reads it.
 Needs: aiohttp  (install with: pip install aiohttp)
 """
 import asyncio
+import datetime
 import json
 import os
 import re
@@ -333,10 +334,16 @@ async def main():
                 "episodes": episodes,
             })
 
+        new_series_doc = {
+            "updated_at": datetime.datetime.now(datetime.timezone.utc)
+                .replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            "shows": new_series,
+        }
+
         if len(new_series) < NEW_SERIES_MIN:
             print(f"Warning: only {len(new_series)} new series scraped (<{NEW_SERIES_MIN}); "
                   "keeping existing new-series.json.", file=sys.stderr)
-        elif write_if_changed(OUTPUT_NEW, new_series):
+        elif write_if_changed(OUTPUT_NEW, new_series_doc):
             ep_count = sum(len(s["episodes"]) for s in new_series)
             print(f"Updated new-series.json: {len(new_series)} shows, "
                   f"{ep_count} episodes.", file=sys.stderr)
