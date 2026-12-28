@@ -15,6 +15,8 @@
     var follows = [];
     var followBusy = false;
     var followBtn = null;
+    var PENDING_KEY = 'tv_follow_pending';
+    var pendingFollows = {}; /* show url -> { action: follow|unfollow, at } */
     var currentShow = null;
     var state = 'boot';
     var showIndex = 0;
@@ -192,13 +194,42 @@
         return String(u || '').replace(/\/+$/, '');
     }
 
-    function isFollowed(show) {
-        if (!show) { return false; }
-        var key = normUrl(show.url);
+    function serverFollows(show) {
+        var key = normUrl(show && show.url);
         for (var i = 0; i < follows.length; i++) {
             if (follows[i] && normUrl(follows[i].url) === key) { return true; }
         }
         return false;
+    }
+
+    function loadPendingFollows() {
+        try {
+            var raw = window.localStorage.getItem(PENDING_KEY);
+            if (!raw) { return; }
+            var obj = JSON.parse(raw);
+            if (!obj || typeof obj !== 'object') { return; }
+            var now = new Date().getTime();
+            for (var k in obj) {
+                if (obj.hasOwnProperty && !obj.hasOwnProperty(k)) { continue; }
+                var p = obj[k];
+                if (p && p.action && (now - (Number(p.at) || 0)) < 1800000) {
+                    pendingFollows[k] = p;
+                }
+            }
+        } catch (e) { /* noop */ }
+    }
+
+    function savePendingFollows() {
+        try {
+            window.localStorage.setItem(PENDING_KEY, JSON.stringify(pendingFollows));
+        } catch (e) { /* noop */ }
+    }
+
+    function isFollowed(show) {
+        if (!show) { return false; }
+        var key = normUrl(show.url);
+        if (pendingFollows[key]) { return pendingFollows[key].action === 'follow'; }
+        return serverFollows(show);
     }
 
     function loadFollows() {
@@ -210,6 +241,28 @@
             try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
             var list = (data && Array.isArray(data.shows)) ? data.shows : [];
             follows = list;
+
+            /* A queued follow/unfollow run has taken effect once follows.json agrees. */
+            var now = new Date().getTime();
+            var changed = false;
+            for (var key in pendingFollows) {
+                if (pendingFollows.hasOwnProperty && !pendingFollows.hasOwnProperty(key)) { continue; }
+                var p = pendingFollows[key];
+                if (!p || (now - (Number(p.at) || 0)) > 1800000) {
+                    delete pendingFollows[key];
+                    changed = true;
+                    continue;
+                }
+                var serverHas = false;
+                for (var i = 0; i < follows.length; i++) {
+                    if (follows[i] && normUrl(follows[i].url) === key) { serverHas = true; break; }
+                }
+                if ((p.action === 'follow' && serverHas) || (p.action === 'unfollow' && !serverHas)) {
+                    delete pendingFollows[key];
+                    changed = true;
+                }
+            }
+            if (changed) { savePendingFollows(); }
             updateFollowButton();
         };
         xhr.onerror = function () { /* no follows yet */ };
@@ -235,8 +288,15 @@
         var cfg = window.__CVP_TV_CONFIG__ || {};
         if (!cfg.token || !cfg.repo || !cfg.workflow) { return; }
         var show = currentShow;
-        var following = isFollowed(show);
+        var key = normUrl(show.url);
+        var action = isFollowed(show) ? 'unfollow' : 'follow';
         followBusy = true;
+
+        /* Remember the pending state: the workflow run may sit in the queue for a
+           while, and a refresh must not flip the button back to the old state. */
+        var prevPending = pendingFollows[key];
+        pendingFollows[key] = { action: action, at: new Date().getTime() };
+        savePendingFollows();
         updateFollowButton();
 
         var apiUrl = 'https://api.github.com/repos/' + cfg.repo +
@@ -244,12 +304,18 @@
         var body = JSON.stringify({
             ref: cfg.ref || 'main',
             inputs: {
-                action: following ? 'unfollow' : 'follow',
+                action: action,
                 url: show.url || '',
                 show: show.title || '',
                 episode: ''
             }
         });
+
+        var rollback = function () {
+            if (prevPending) { pendingFollows[key] = prevPending; }
+            else { delete pendingFollows[key]; }
+            savePendingFollows();
+        };
 
         var xhr = new XMLHttpRequest();
         xhr.open('POST', apiUrl, true);
@@ -259,18 +325,12 @@
         if ('timeout' in xhr) { xhr.timeout = 20000; }
         xhr.onload = function () {
             followBusy = false;
-            if (xhr.status >= 200 && xhr.status < 300) {
-                if (following) {
-                    follows = follows.filter(function (f) { return !f || normUrl(f.url) !== normUrl(show.url); });
-                } else if (!isFollowed(show)) {
-                    follows.push({ title: show.title, url: normUrl(show.url) });
-                }
-            }
+            if (xhr.status < 200 || xhr.status >= 300) { rollback(); }
             updateFollowButton();
         };
-        xhr.onerror = function () { followBusy = false; updateFollowButton(); };
+        xhr.onerror = function () { followBusy = false; rollback(); updateFollowButton(); };
         if ('ontimeout' in xhr) {
-            xhr.ontimeout = function () { followBusy = false; updateFollowButton(); };
+            xhr.ontimeout = function () { followBusy = false; rollback(); updateFollowButton(); };
         }
         xhr.send(body);
     }
@@ -680,7 +740,12 @@
         formatUpdatedAt();
         showView('shows');
         loadLibrary();
+        loadPendingFollows();
         loadFollows();
+        setInterval(function () {
+            if (state === 'player') { return; }
+            loadFollows();
+        }, 12000);
     }
 
     if (typeof document.addEventListener === 'function') {
