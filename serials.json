@@ -127,13 +127,6 @@
     "show_url": "https://ispanechannel.it.com/tv-show/aqaye-ghazi",
     "episodes": [
       {
-        "title": "Aqaye Ghazi Part 26",
-        "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-26",
-        "streams": [
-          "https://stream.farsicdn.co/serials2/aqaye/Qazi-E26.mp4"
-        ]
-      },
-      {
         "title": "Aqaye Ghazi Part 25",
         "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-25",
         "streams": [
@@ -11410,6 +11403,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/ostokhan-sooz",
     "episodes": [
       {
+        "title": "Ostokhan Sooz Part 10",
+        "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-10",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E10.mp4"
+        ]
+      },
+      {
         "title": "Ostokhan Sooz Part 9",
         "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-9",
         "streams": [
@@ -11477,6 +11477,13 @@
   "Fun Abutaleb": {
     "show_url": "https://ispanechannel.it.com/tv-show/fun-abutaleb",
     "episodes": [
+      {
+        "title": "Fun Abutaleb Part 14",
+        "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-14",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E14.mp4"
+        ]
+      },
       {
         "title": "Fun Abutaleb Part 13",
         "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-13",
@@ -12102,6 +12109,13 @@
   "Eshghe Abadi Aroos va Madar Shohar": {
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 11",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-11",
+        "streams": [
+          "https://www.youtube.com/embed/lGCPq2DW4tk"
+        ]
+      },
       {
         "title": "Aroos va Madar Shohar 10",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",

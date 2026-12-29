@@ -1,6 +1,272 @@
 {
-  "updated_at": "2026-12-28T16:01:37Z",
+  "updated_at": "2026-12-29T14:49:30Z",
   "shows": [
+    {
+      "title": "Ostokhan Sooz",
+      "url": "https://ispanechannel.it.com/tv-show/ostokhan-sooz",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Ostokhan-Saz.jpg",
+      "episodes": [
+        {
+          "title": "Ostokhan Sooz Part 10",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-10",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E10.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 9",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-9",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E09.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 8",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-8",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E08.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 7",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-7",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E07.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 6",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-6",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E06.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 5",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-5",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E05.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 4",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-4",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E04.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 3",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E03.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 2",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E02.mp4"
+          ]
+        },
+        {
+          "title": "Ostokhan Sooz Part 1",
+          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fun Abutaleb",
+      "url": "https://ispanechannel.it.com/tv-show/fun-abutaleb",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/09/Fun-Abutaleb.jpg",
+      "episodes": [
+        {
+          "title": "Fun Abutaleb Part 14",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-14",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E14.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 13",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-13",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E13.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 12",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-12",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E12.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 11",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-11",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E11.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 10",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-10",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E10.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 9",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-9",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E09.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 8",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-8",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E08.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 7",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-7",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E07.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 6",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-6",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E06.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 5",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-5",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E05.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 4",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-4",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E04.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 3",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E03.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 2",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E02.mp4"
+          ]
+        },
+        {
+          "title": "Fun Abutaleb Part 1",
+          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eshghe Abadi Aroos va Madar Shohar",
+      "url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Eshghe-Abadi-Aroos-va-Madar-Shohar.jpg",
+      "episodes": [
+        {
+          "title": "Aroos va Madar Shohar 11",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-11",
+          "streams": [
+            "https://www.youtube.com/embed/lGCPq2DW4tk"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 10",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",
+          "streams": [
+            "https://www.youtube.com/embed/8mgAknz_fIM"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 9",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-9",
+          "streams": [
+            "https://www.youtube.com/embed/Bjl8f-epsOA"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 8",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-8",
+          "streams": [
+            "https://www.youtube.com/embed/VUvWUIqKLWU"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 7",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-7",
+          "streams": [
+            "https://www.youtube.com/embed/F3kL5yn6vHs"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 6",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-6",
+          "streams": [
+            "https://www.youtube.com/embed/AqCqcl1P2JM"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 5",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-5",
+          "streams": [
+            "https://www.youtube.com/embed/KsSa6vgWk7o"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 4",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-4",
+          "streams": [
+            "https://www.youtube.com/embed/iemHkkltyEY"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 3",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
+          "streams": [
+            "https://www.youtube.com/embed/rVgIgy587iw"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 2",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
+          "streams": [
+            "https://www.youtube.com/embed/dm1T3AWMx74"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 1",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
+          "streams": [
+            "https://www.youtube.com/embed/blcXLJg5zT8"
+          ]
+        }
+      ]
+    },
     {
       "title": "Mokaab Show",
       "url": "https://ispanechannel.it.com/tv-show/mokaab-show",
@@ -153,13 +419,6 @@
       "url": "https://ispanechannel.it.com/tv-show/aqaye-ghazi",
       "image": "https://ispanechannel.it.com/wp-content/uploads/2026/08/Aqaye-Ghazi.jpg",
       "episodes": [
-        {
-          "title": "Aqaye Ghazi Part 26",
-          "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-26",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/aqaye/Qazi-E26.mp4"
-          ]
-        },
         {
           "title": "Aqaye Ghazi Part 25",
           "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-25",
@@ -333,83 +592,6 @@
           "url": "https://ispanechannel.it.com/episode/aqaye-ghazi-part-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/aqaye/Qazi-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Eshghe Abadi Aroos va Madar Shohar",
-      "url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Eshghe-Abadi-Aroos-va-Madar-Shohar.jpg",
-      "episodes": [
-        {
-          "title": "Aroos va Madar Shohar 10",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",
-          "streams": [
-            "https://www.youtube.com/embed/8mgAknz_fIM"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 9",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-9",
-          "streams": [
-            "https://www.youtube.com/embed/Bjl8f-epsOA"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 8",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-8",
-          "streams": [
-            "https://www.youtube.com/embed/VUvWUIqKLWU"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 7",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-7",
-          "streams": [
-            "https://www.youtube.com/embed/F3kL5yn6vHs"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 6",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-6",
-          "streams": [
-            "https://www.youtube.com/embed/AqCqcl1P2JM"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 5",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-5",
-          "streams": [
-            "https://www.youtube.com/embed/KsSa6vgWk7o"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 4",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-4",
-          "streams": [
-            "https://www.youtube.com/embed/iemHkkltyEY"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 3",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
-          "streams": [
-            "https://www.youtube.com/embed/rVgIgy587iw"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 2",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
-          "streams": [
-            "https://www.youtube.com/embed/dm1T3AWMx74"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 1",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
-          "streams": [
-            "https://www.youtube.com/embed/blcXLJg5zT8"
           ]
         }
       ]
@@ -1908,174 +2090,6 @@
           "url": "https://ispanechannel.it.com/episode/gangester-part-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/gangester/Gangester-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Fun Abutaleb",
-      "url": "https://ispanechannel.it.com/tv-show/fun-abutaleb",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/09/Fun-Abutaleb.jpg",
-      "episodes": [
-        {
-          "title": "Fun Abutaleb Part 13",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-13",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E13.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 12",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-12",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E12.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 11",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-11",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E11.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 10",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-10",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E10.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 9",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-9",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E09.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 8",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-8",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E08.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 7",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-7",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E07.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 6",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E06.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 5",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E05.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 4",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E04.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 3",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E03.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 2",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E02.mp4"
-          ]
-        },
-        {
-          "title": "Fun Abutaleb Part 1",
-          "url": "https://ispanechannel.it.com/episode/fun-abutaleb-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/fun-abutaleb/fun-abutaleb-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Ostokhan Sooz",
-      "url": "https://ispanechannel.it.com/tv-show/ostokhan-sooz",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Ostokhan-Saz.jpg",
-      "episodes": [
-        {
-          "title": "Ostokhan Sooz Part 9",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-9",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E09.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 8",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-8",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E08.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 7",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-7",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E07.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 6",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E06.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 5",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E05.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 4",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E04.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 3",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E03.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 2",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E02.mp4"
-          ]
-        },
-        {
-          "title": "Ostokhan Sooz Part 1",
-          "url": "https://ispanechannel.it.com/episode/ostokhan-sooz-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/ostokhan/Sooz-E01.mp4"
           ]
         }
       ]
