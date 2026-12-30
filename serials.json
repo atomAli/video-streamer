@@ -12110,6 +12110,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
       {
+        "title": "Aroos va Madar Shohar 12",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-12",
+        "streams": [
+          "https://www.youtube.com/embed/mGF6i8jBAQo"
+        ]
+      },
+      {
         "title": "Aroos va Madar Shohar 11",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-11",
         "streams": [
@@ -12211,6 +12218,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/gangester",
     "episodes": [
       {
+        "title": "Gangester Part 2",
+        "url": "https://ispanechannel.it.com/episode/gangester-part-2",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/gangester/Gangester-E02.mp4"
+        ]
+      },
+      {
         "title": "Gangester Part 1",
         "url": "https://ispanechannel.it.com/episode/gangester-part-1",
         "streams": [
@@ -12227,6 +12241,39 @@
         "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-1",
         "streams": [
           "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E01.mp4"
+        ]
+      },
+      {
+        "title": "Takhmin ba Eshgh Part 2",
+        "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-2",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E02.mp4"
+        ]
+      }
+    ]
+  },
+  "Dorehami": {
+    "show_url": "https://ispanechannel.it.com/tv-show/dorehami",
+    "episodes": [
+      {
+        "title": "Dorehami Part 3",
+        "url": "https://ispanechannel.it.com/episode/dorehami-part-3",
+        "streams": [
+          "https://www.youtube.com/embed/TFk3qOkM1-E"
+        ]
+      },
+      {
+        "title": "Dorehami Part 2",
+        "url": "https://ispanechannel.it.com/episode/dorehami-part-2",
+        "streams": [
+          "https://www.youtube.com/embed/UJ7anJ5vxf0"
+        ]
+      },
+      {
+        "title": "Dorehami Part 1",
+        "url": "https://ispanechannel.it.com/episode/dorehami-part-1",
+        "streams": [
+          "https://www.youtube.com/embed/hMoretM4dYg"
         ]
       }
     ]
