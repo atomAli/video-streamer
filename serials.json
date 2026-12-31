@@ -11058,6 +11058,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
     "episodes": [
       {
+        "title": "Dore Amir Part 13",
+        "url": "https://ispanechannel.it.com/episode/dore-amir-part-13",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E13.mp4"
+        ]
+      },
+      {
         "title": "Dore Amir Part 12",
         "url": "https://ispanechannel.it.com/episode/dore-amir-part-12",
         "streams": [
@@ -12091,6 +12098,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/zarafe-series",
     "episodes": [
       {
+        "title": "Zarafe Part 3",
+        "url": "https://ispanechannel.it.com/episode/zarafe-part-3",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E03.mp4"
+        ]
+      },
+      {
         "title": "Zarafe Part 2",
         "url": "https://ispanechannel.it.com/episode/zarafe-part-2",
         "streams": [
@@ -12109,6 +12123,13 @@
   "Eshghe Abadi Aroos va Madar Shohar": {
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
+      {
+        "title": "Aroos va Madar Shohar 13",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-13",
+        "streams": [
+          "https://www.youtube.com/embed/r5jG7usFOYw"
+        ]
+      },
       {
         "title": "Aroos va Madar Shohar 12",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-12",
@@ -12256,6 +12277,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/dorehami",
     "episodes": [
       {
+        "title": "Dorehami Part 4",
+        "url": "https://ispanechannel.it.com/episode/dorehami-part-4",
+        "streams": [
+          "https://www.youtube.com/embed/y2-rxigYH1o"
+        ]
+      },
+      {
         "title": "Dorehami Part 3",
         "url": "https://ispanechannel.it.com/episode/dorehami-part-3",
         "streams": [
@@ -12274,6 +12302,18 @@
         "url": "https://ispanechannel.it.com/episode/dorehami-part-1",
         "streams": [
           "https://www.youtube.com/embed/hMoretM4dYg"
+        ]
+      }
+    ]
+  },
+  "Shekoofehaye Gillas": {
+    "show_url": "https://ispanechannel.it.com/tv-show/shekoofehaye-gillas",
+    "episodes": [
+      {
+        "title": "Shekoofehaye Gillas Part 1",
+        "url": "https://ispanechannel.it.com/episode/shekoofehaye-gillas-part-1",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/shekoofehaye/Gillas-E01.mp4"
         ]
       }
     ]

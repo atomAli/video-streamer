@@ -1,11 +1,18 @@
 {
-  "updated_at": "2026-12-30T13:57:00Z",
+  "updated_at": "2026-12-31T14:11:33Z",
   "shows": [
     {
       "title": "Dorehami",
       "url": "https://ispanechannel.it.com/tv-show/dorehami",
       "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Dorehami-Show.jpg",
       "episodes": [
+        {
+          "title": "Dorehami Part 4",
+          "url": "https://ispanechannel.it.com/episode/dorehami-part-4",
+          "streams": [
+            "https://www.youtube.com/embed/y2-rxigYH1o"
+          ]
+        },
         {
           "title": "Dorehami Part 3",
           "url": "https://ispanechannel.it.com/episode/dorehami-part-3",
@@ -30,43 +37,99 @@
       ]
     },
     {
-      "title": "Gangester",
-      "url": "https://ispanechannel.it.com/tv-show/gangester",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/11/Gangester-Serial.jpg",
+      "title": "Dore Amir Show",
+      "url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Dore-Amir.jpg",
       "episodes": [
         {
-          "title": "Gangester Part 2",
-          "url": "https://ispanechannel.it.com/episode/gangester-part-2",
+          "title": "Dore Amir Part 13",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-13",
           "streams": [
-            "https://stream.farsicdn.co/serials2/gangester/Gangester-E02.mp4"
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E13.mp4"
           ]
         },
         {
-          "title": "Gangester Part 1",
-          "url": "https://ispanechannel.it.com/episode/gangester-part-1",
+          "title": "Dore Amir Part 12",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-12",
           "streams": [
-            "https://stream.farsicdn.co/serials2/gangester/Gangester-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Takhmin ba Eshgh",
-      "url": "https://ispanechannel.it.com/tv-show/takhmin-ba-eshgh",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Takhmin-Ba-Eshgh-Show.jpg",
-      "episodes": [
-        {
-          "title": "Takhmin ba Eshgh Part 1",
-          "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E01.mp4"
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E12.mp4"
           ]
         },
         {
-          "title": "Takhmin ba Eshgh Part 2",
-          "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-2",
+          "title": "Dore Amir Part 11",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-11",
           "streams": [
-            "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E02.mp4"
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E11.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 10",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-10",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E10.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 9",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-9",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E09.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 8",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-8",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E08.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 7",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-7",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E07.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 6",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-6",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E06.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 5",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-5",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E05.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 4",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-4",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E04.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 3",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E03.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 2",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E02.mp4"
+          ]
+        },
+        {
+          "title": "Dore Amir Part 1",
+          "url": "https://ispanechannel.it.com/episode/dore-amir-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E01.mp4"
           ]
         }
       ]
@@ -76,6 +139,13 @@
       "url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
       "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Eshghe-Abadi-Aroos-va-Madar-Shohar.jpg",
       "episodes": [
+        {
+          "title": "Aroos va Madar Shohar 13",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-13",
+          "streams": [
+            "https://www.youtube.com/embed/r5jG7usFOYw"
+          ]
+        },
         {
           "title": "Aroos va Madar Shohar 12",
           "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-12",
@@ -158,6 +228,90 @@
           "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
           "streams": [
             "https://www.youtube.com/embed/blcXLJg5zT8"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zarafe Series",
+      "url": "https://ispanechannel.it.com/tv-show/zarafe-series",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Zarafe-Serial.jpg",
+      "episodes": [
+        {
+          "title": "Zarafe Part 3",
+          "url": "https://ispanechannel.it.com/episode/zarafe-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E03.mp4"
+          ]
+        },
+        {
+          "title": "Zarafe Part 2",
+          "url": "https://ispanechannel.it.com/episode/zarafe-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E02.mp4"
+          ]
+        },
+        {
+          "title": "Zarafe Part 1",
+          "url": "https://ispanechannel.it.com/episode/zarafe-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shekoofehaye Gillas",
+      "url": "https://ispanechannel.it.com/tv-show/shekoofehaye-gillas",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Shekoofehaye-Gillas.jpg",
+      "episodes": [
+        {
+          "title": "Shekoofehaye Gillas Part 1",
+          "url": "https://ispanechannel.it.com/episode/shekoofehaye-gillas-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/shekoofehaye/Gillas-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gangester",
+      "url": "https://ispanechannel.it.com/tv-show/gangester",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/11/Gangester-Serial.jpg",
+      "episodes": [
+        {
+          "title": "Gangester Part 2",
+          "url": "https://ispanechannel.it.com/episode/gangester-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/gangester/Gangester-E02.mp4"
+          ]
+        },
+        {
+          "title": "Gangester Part 1",
+          "url": "https://ispanechannel.it.com/episode/gangester-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/gangester/Gangester-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Takhmin ba Eshgh",
+      "url": "https://ispanechannel.it.com/tv-show/takhmin-ba-eshgh",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Takhmin-Ba-Eshgh-Show.jpg",
+      "episodes": [
+        {
+          "title": "Takhmin ba Eshgh Part 1",
+          "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E01.mp4"
+          ]
+        },
+        {
+          "title": "Takhmin ba Eshgh Part 2",
+          "url": "https://ispanechannel.it.com/episode/takhmin-ba-eshgh-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/takhmine-ba/Eshgh-E02.mp4"
           ]
         }
       ]
@@ -814,97 +968,6 @@
       ]
     },
     {
-      "title": "Dore Amir Show",
-      "url": "https://ispanechannel.it.com/tv-show/dore-amir-show",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Dore-Amir.jpg",
-      "episodes": [
-        {
-          "title": "Dore Amir Part 12",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-12",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E12.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 11",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-11",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E11.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 10",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-10",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E10.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 9",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-9",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E09.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 8",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-8",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E08.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 7",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-7",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E07.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 6",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E06.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 5",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E05.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 4",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E04.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 3",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E03.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 2",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E02.mp4"
-          ]
-        },
-        {
-          "title": "Dore Amir Part 1",
-          "url": "https://ispanechannel.it.com/episode/dore-amir-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
       "title": "Taxi series",
       "url": "https://ispanechannel.it.com/tv-show/taxi-series",
       "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Taxi-Series.jpg",
@@ -991,27 +1054,6 @@
           "url": "https://ispanechannel.it.com/episode/taxi-series-part-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/taxi/Taxi-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Zarafe Series",
-      "url": "https://ispanechannel.it.com/tv-show/zarafe-series",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Zarafe-Serial.jpg",
-      "episodes": [
-        {
-          "title": "Zarafe Part 2",
-          "url": "https://ispanechannel.it.com/episode/zarafe-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E02.mp4"
-          ]
-        },
-        {
-          "title": "Zarafe Part 1",
-          "url": "https://ispanechannel.it.com/episode/zarafe-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/zarafe/Zarafe-E01.mp4"
           ]
         }
       ]
@@ -5929,97 +5971,6 @@
           "url": "https://ispanechannel.it.com/episode/eteraf-mikonam-part-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/eteraf/Mikonam-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Kori",
-      "url": "https://ispanechannel.it.com/tv-show/kori",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/06/Kori-Series.jpg",
-      "episodes": [
-        {
-          "title": "Koori Part 12",
-          "url": "https://ispanechannel.it.com/episode/koori-part-12",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E12.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 11",
-          "url": "https://ispanechannel.it.com/episode/koori-part-11",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E11.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 10",
-          "url": "https://ispanechannel.it.com/episode/koori-part-10",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E10.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 9",
-          "url": "https://ispanechannel.it.com/episode/koori-part-9",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E09.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 8",
-          "url": "https://ispanechannel.it.com/episode/koori-part-8",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E08.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 7",
-          "url": "https://ispanechannel.it.com/episode/koori-part-7",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E07.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 6",
-          "url": "https://ispanechannel.it.com/episode/koori-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E06.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 5",
-          "url": "https://ispanechannel.it.com/episode/koori-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E05.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 4",
-          "url": "https://ispanechannel.it.com/episode/koori-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E04.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 3",
-          "url": "https://ispanechannel.it.com/episode/koori-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E03.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 2",
-          "url": "https://ispanechannel.it.com/episode/koori-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/koori/Koori-E02.mp4"
-          ]
-        },
-        {
-          "title": "Koori Part 1",
-          "url": "https://ispanechannel.it.com/episode/koori-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials/koori/Koori-E01.mp4"
           ]
         }
       ]
