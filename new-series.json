@@ -1,11 +1,18 @@
 {
-  "updated_at": "2026-12-31T14:11:33Z",
+  "updated_at": "2027-01-01T14:47:52Z",
   "shows": [
     {
       "title": "Dorehami",
       "url": "https://ispanechannel.it.com/tv-show/dorehami",
       "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Dorehami-Show.jpg",
       "episodes": [
+        {
+          "title": "Dorehami Part 5",
+          "url": "https://ispanechannel.it.com/episode/dorehami-part-5",
+          "streams": [
+            "https://www.youtube.com/embed/Tw8QF9B9rF4"
+          ]
+        },
         {
           "title": "Dorehami Part 4",
           "url": "https://ispanechannel.it.com/episode/dorehami-part-4",
@@ -32,6 +39,230 @@
           "url": "https://ispanechannel.it.com/episode/dorehami-part-1",
           "streams": [
             "https://www.youtube.com/embed/hMoretM4dYg"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maymoone Mast",
+      "url": "https://ispanechannel.it.com/tv-show/maymoone-mast",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/11/Meymoone-Mast-Series.jpg",
+      "episodes": [
+        {
+          "title": "Maymoone Mast Part 8",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-8",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E08.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 7",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-7",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E07.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 6",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-6",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E06.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 5",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-5",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E05.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 4",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-4",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E04.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 3",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E03.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 2",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E02.mp4"
+          ]
+        },
+        {
+          "title": "Maymoone Mast Part 1",
+          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/meymoone/Mast-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Yal",
+      "url": "https://ispanechannel.it.com/tv-show/yal",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Yal-Serial.jpg",
+      "episodes": [
+        {
+          "title": "Yal Part 7",
+          "url": "https://ispanechannel.it.com/episode/yal-part-7",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E07.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 6",
+          "url": "https://ispanechannel.it.com/episode/yal-part-6",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E06.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 5",
+          "url": "https://ispanechannel.it.com/episode/yal-part-5",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E05.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 4",
+          "url": "https://ispanechannel.it.com/episode/yal-part-4",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E04.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 3",
+          "url": "https://ispanechannel.it.com/episode/yal-part-3",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E03.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 2",
+          "url": "https://ispanechannel.it.com/episode/yal-part-2",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E02.mp4"
+          ]
+        },
+        {
+          "title": "Yal Part 1",
+          "url": "https://ispanechannel.it.com/episode/yal-part-1",
+          "streams": [
+            "https://stream.farsicdn.co/serials2/yal/Yal-E01.mp4"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eshghe Abadi Aroos va Madar Shohar",
+      "url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
+      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Eshghe-Abadi-Aroos-va-Madar-Shohar.jpg",
+      "episodes": [
+        {
+          "title": "Aroos va Madar Shohar 14",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-14",
+          "streams": [
+            "https://www.youtube.com/embed/aPtJqtDosIg"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 13",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-13",
+          "streams": [
+            "https://www.youtube.com/embed/r5jG7usFOYw"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 12",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-12",
+          "streams": [
+            "https://www.youtube.com/embed/mGF6i8jBAQo"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 11",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-11",
+          "streams": [
+            "https://www.youtube.com/embed/lGCPq2DW4tk"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 10",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",
+          "streams": [
+            "https://www.youtube.com/embed/8mgAknz_fIM"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 9",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-9",
+          "streams": [
+            "https://www.youtube.com/embed/Bjl8f-epsOA"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 8",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-8",
+          "streams": [
+            "https://www.youtube.com/embed/VUvWUIqKLWU"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 7",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-7",
+          "streams": [
+            "https://www.youtube.com/embed/F3kL5yn6vHs"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 6",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-6",
+          "streams": [
+            "https://www.youtube.com/embed/AqCqcl1P2JM"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 5",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-5",
+          "streams": [
+            "https://www.youtube.com/embed/KsSa6vgWk7o"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 4",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-4",
+          "streams": [
+            "https://www.youtube.com/embed/iemHkkltyEY"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 3",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
+          "streams": [
+            "https://www.youtube.com/embed/rVgIgy587iw"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 2",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
+          "streams": [
+            "https://www.youtube.com/embed/dm1T3AWMx74"
+          ]
+        },
+        {
+          "title": "Aroos va Madar Shohar 1",
+          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
+          "streams": [
+            "https://www.youtube.com/embed/blcXLJg5zT8"
           ]
         }
       ]
@@ -130,104 +361,6 @@
           "url": "https://ispanechannel.it.com/episode/dore-amir-part-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/dore-amir/Dore-Amir-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Eshghe Abadi Aroos va Madar Shohar",
-      "url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/12/Eshghe-Abadi-Aroos-va-Madar-Shohar.jpg",
-      "episodes": [
-        {
-          "title": "Aroos va Madar Shohar 13",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-13",
-          "streams": [
-            "https://www.youtube.com/embed/r5jG7usFOYw"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 12",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-12",
-          "streams": [
-            "https://www.youtube.com/embed/mGF6i8jBAQo"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 11",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-11",
-          "streams": [
-            "https://www.youtube.com/embed/lGCPq2DW4tk"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 10",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-10",
-          "streams": [
-            "https://www.youtube.com/embed/8mgAknz_fIM"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 9",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-9",
-          "streams": [
-            "https://www.youtube.com/embed/Bjl8f-epsOA"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 8",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-8",
-          "streams": [
-            "https://www.youtube.com/embed/VUvWUIqKLWU"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 7",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-7",
-          "streams": [
-            "https://www.youtube.com/embed/F3kL5yn6vHs"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 6",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-6",
-          "streams": [
-            "https://www.youtube.com/embed/AqCqcl1P2JM"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 5",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-5",
-          "streams": [
-            "https://www.youtube.com/embed/KsSa6vgWk7o"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 4",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-4",
-          "streams": [
-            "https://www.youtube.com/embed/iemHkkltyEY"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 3",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-3",
-          "streams": [
-            "https://www.youtube.com/embed/rVgIgy587iw"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 2",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-2",
-          "streams": [
-            "https://www.youtube.com/embed/dm1T3AWMx74"
-          ]
-        },
-        {
-          "title": "Aroos va Madar Shohar 1",
-          "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-1",
-          "streams": [
-            "https://www.youtube.com/embed/blcXLJg5zT8"
           ]
         }
       ]
@@ -907,62 +1040,6 @@
           "url": "https://ispanechannel.it.com/episode/sorkh-va-siyah-ghesmate-1",
           "streams": [
             "https://stream.farsicdn.co/serials2/sorkho/Siah-E01.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Maymoone Mast",
-      "url": "https://ispanechannel.it.com/tv-show/maymoone-mast",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/11/Meymoone-Mast-Series.jpg",
-      "episodes": [
-        {
-          "title": "Maymoone Mast Part 7",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-7",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E07.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 6",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E06.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 5",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E05.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 4",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E04.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 3",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E03.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 2",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E02.mp4"
-          ]
-        },
-        {
-          "title": "Maymoone Mast Part 1",
-          "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/meymoone/Mast-E01.mp4"
           ]
         }
       ]
@@ -4967,60 +5044,6 @@
           "url": "https://ispanechannel.it.com/episode/21-rooz",
           "streams": [
             "https://stream.farsicdn.co/serials2/21-rooz/21-Rooz.mp4"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Yal",
-      "url": "https://ispanechannel.it.com/tv-show/yal",
-      "image": "https://ispanechannel.it.com/wp-content/uploads/2026/10/Yal-Serial.jpg",
-      "episodes": [
-        {
-          "title": "Yal Part 7",
-          "url": "https://ispanechannel.it.com/episode/yal-part-7",
-          "streams": []
-        },
-        {
-          "title": "Yal Part 6",
-          "url": "https://ispanechannel.it.com/episode/yal-part-6",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E06.mp4"
-          ]
-        },
-        {
-          "title": "Yal Part 5",
-          "url": "https://ispanechannel.it.com/episode/yal-part-5",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E05.mp4"
-          ]
-        },
-        {
-          "title": "Yal Part 4",
-          "url": "https://ispanechannel.it.com/episode/yal-part-4",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E04.mp4"
-          ]
-        },
-        {
-          "title": "Yal Part 3",
-          "url": "https://ispanechannel.it.com/episode/yal-part-3",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E03.mp4"
-          ]
-        },
-        {
-          "title": "Yal Part 2",
-          "url": "https://ispanechannel.it.com/episode/yal-part-2",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E02.mp4"
-          ]
-        },
-        {
-          "title": "Yal Part 1",
-          "url": "https://ispanechannel.it.com/episode/yal-part-1",
-          "streams": [
-            "https://stream.farsicdn.co/serials2/yal/Yal-E01.mp4"
           ]
         }
       ]

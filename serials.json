@@ -11154,6 +11154,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/maymoone-mast",
     "episodes": [
       {
+        "title": "Maymoone Mast Part 8",
+        "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-8",
+        "streams": [
+          "https://stream.farsicdn.co/serials2/meymoone/Mast-E08.mp4"
+        ]
+      },
+      {
         "title": "Maymoone Mast Part 7",
         "url": "https://ispanechannel.it.com/episode/maymoone-mast-part-7",
         "streams": [
@@ -11210,7 +11217,9 @@
       {
         "title": "Yal Part 7",
         "url": "https://ispanechannel.it.com/episode/yal-part-7",
-        "streams": []
+        "streams": [
+          "https://stream.farsicdn.co/serials2/yal/Yal-E07.mp4"
+        ]
       },
       {
         "title": "Yal Part 6",
@@ -12124,6 +12133,13 @@
     "show_url": "https://ispanechannel.it.com/tv-show/eshghe-abadi-aroos-va-madar-shohar",
     "episodes": [
       {
+        "title": "Aroos va Madar Shohar 14",
+        "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-14",
+        "streams": [
+          "https://www.youtube.com/embed/aPtJqtDosIg"
+        ]
+      },
+      {
         "title": "Aroos va Madar Shohar 13",
         "url": "https://ispanechannel.it.com/episode/aroos-va-madar-shohar-13",
         "streams": [
@@ -12276,6 +12292,13 @@
   "Dorehami": {
     "show_url": "https://ispanechannel.it.com/tv-show/dorehami",
     "episodes": [
+      {
+        "title": "Dorehami Part 5",
+        "url": "https://ispanechannel.it.com/episode/dorehami-part-5",
+        "streams": [
+          "https://www.youtube.com/embed/Tw8QF9B9rF4"
+        ]
+      },
       {
         "title": "Dorehami Part 4",
         "url": "https://ispanechannel.it.com/episode/dorehami-part-4",
